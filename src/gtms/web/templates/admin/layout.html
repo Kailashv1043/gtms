@@ -44,7 +44,17 @@
 
   <main class="min-w-0 flex-1 lg:pl-60">
     <div class="mx-auto max-w-6xl px-4 py-8 sm:px-8">
-      <h1 class="text-2xl font-semibold">{{ section.label }}</h1>
+      {% block breadcrumb %}{% endblock %}
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="min-w-0">
+          <h1 class="text-2xl font-semibold break-words">{% block heading %}{{ section.label }}{% endblock %}</h1>
+          {% block subtitle %}{% endblock %}
+        </div>
+        <div class="flex flex-wrap gap-2">{% block actions %}{% endblock %}</div>
+      </div>
+      {% for f in pop_flashes(request) %}
+      <div role="status" class="mt-4 rounded-md border px-3 py-2 text-sm {% if f.kind == 'error' %}border-danger/30 bg-danger/5 text-danger{% else %}border-seed/30 bg-seed/5 text-seed{% endif %}">{{ f.message }}</div>
+      {% endfor %}
       {% block content %}{% endblock %}
     </div>
   </main>

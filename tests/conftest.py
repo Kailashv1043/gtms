@@ -87,3 +87,15 @@ def signed_in(client, owner):
     response = sign_in(client)
     assert response.status_code == 303
     return client
+
+
+def post_form(client: TestClient, url: str, data: dict):
+    """POST a form as the signed-in owner, with the session's CSRF token."""
+    token = csrf_from(client.get("/admin").text)
+    return client.post(url, data={**data, "csrf_token": token})
+
+
+def location_id(response) -> str:
+    """The record id at the end of a redirect, e.g. /admin/buyers/<id>."""
+    assert response.status_code == 303, response.text[:500]
+    return response.headers["location"].rstrip("/").split("/")[-1].split("#")[0]

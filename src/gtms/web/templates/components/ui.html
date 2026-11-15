@@ -1,0 +1,114 @@
+{# Shared form and list components. Import with context so macros can read
+   `request`: {% import "components/ui.html" as ui with context %} #}
+
+{% macro error(errors, name) -%}
+  {% if errors and errors.get(name) %}<p class="mt-1 text-sm text-danger" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro input(name, label, values={}, errors={}, type="text", required=False, hint=None, attrs="") -%}
+<div>
+  <label class="field-label" for="{{ name }}">{{ label }}{% if not required %} <span class="font-normal text-slate">(optional)</span>{% endif %}</label>
+  <input class="field-input {% if errors.get(name) %}border-danger{% endif %}" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+         value="{{ values.get(name) if values.get(name) is not none else '' }}"
+         {% if required %}required{% endif %} {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %} {{ attrs|safe }}>
+  {% if hint %}<p class="mt-1 text-xs text-slate">{{ hint }}</p>{% endif %}
+  {{ error(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro textarea(name, label, values={}, errors={}, rows=3, required=False, hint=None) -%}
+<div>
+  <label class="field-label" for="{{ name }}">{{ label }}{% if not required %} <span class="font-normal text-slate">(optional)</span>{% endif %}</label>
+  <textarea class="field-input {% if errors.get(name) %}border-danger{% endif %}" id="{{ name }}" name="{{ name }}" rows="{{ rows }}" {% if required %}required{% endif %}>{{ values.get(name) or '' }}</textarea>
+  {% if hint %}<p class="mt-1 text-xs text-slate">{{ hint }}</p>{% endif %}
+  {{ error(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro select(name, label, options, values={}, errors={}, required=False, blank="Choose…", hint=None) -%}
+{# options: list of (value, text) pairs #}
+<div>
+  <label class="field-label" for="{{ name }}">{{ label }}{% if not required %} <span class="font-normal text-slate">(optional)</span>{% endif %}</label>
+  <select class="field-input {% if errors.get(name) %}border-danger{% endif %}" id="{{ name }}" name="{{ name }}" {% if required %}required{% endif %}>
+    {% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
+    {% for value, text in options %}
+    <option value="{{ value }}" {% if values.get(name) is not none and values.get(name)|string == value|string %}selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+  {% if hint %}<p class="mt-1 text-xs text-slate">{{ hint }}</p>{% endif %}
+  {{ error(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro checkbox(name, label, values={}, hint=None) -%}
+<div class="flex items-start gap-2">
+  <input class="mt-1 size-4 accent-ink" id="{{ name }}" name="{{ name }}" type="checkbox" value="1" {% if values.get(name) %}checked{% endif %}>
+  <div>
+    <label class="text-sm font-medium" for="{{ name }}">{{ label }}</label>
+    {% if hint %}<p class="text-xs text-slate">{{ hint }}</p>{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro form_errors(errors) -%}
+  {% if errors %}
+  <div role="alert" class="rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+    {% if errors.get("") %}{{ errors[""] }}{% else %}Check the highlighted fields.{% endif %}
+  </div>
+  {% endif %}
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+{%- endmacro %}
+
+{% macro badge(value) -%}
+  {% set tone = {
+    "new": "bg-turmeric/20 text-ink", "under_review": "bg-ink/10 text-ink", "supplier_sourcing": "bg-ink/10 text-ink",
+    "quotation_sent": "bg-ink/10 text-ink", "negotiation": "bg-ink/10 text-ink", "converted": "bg-seed/15 text-seed",
+    "lost": "bg-slate/15 text-slate", "active": "bg-seed/15 text-seed", "prospect": "bg-turmeric/20 text-ink",
+    "on_hold": "bg-slate/15 text-slate", "inactive": "bg-slate/15 text-slate", "received": "bg-ink/10 text-ink",
+    "accepted": "bg-seed/15 text-seed", "rejected": "bg-slate/15 text-slate", "expired": "bg-slate/15 text-slate",
+    "open": "bg-turmeric/20 text-ink", "done": "bg-seed/15 text-seed", "cancelled": "bg-slate/15 text-slate",
+  }.get(value, "bg-slate/15 text-slate") %}
+  <span class="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold {{ tone }}">{{ value|label }}</span>
+{%- endmacro %}
+
+{% macro empty(message, url=None, action=None) -%}
+<div class="card p-8 text-center">
+  <p class="text-slate">{{ message }}</p>
+  {% if url %}<a href="{{ url }}" class="btn-primary mt-4">{{ action }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro pagination(page) -%}
+  {% if page.pages > 1 %}
+  <nav class="mt-4 flex items-center justify-between text-sm" aria-label="Pagination">
+    <span class="text-slate">Page {{ page.page }} of {{ page.pages }} · {{ page.total }} records</span>
+    <span class="flex gap-2">
+      {% if page.page > 1 %}<a class="btn-secondary" href="{{ request.url.include_query_params(page=page.page - 1) }}">Previous</a>{% endif %}
+      {% if page.page < page.pages %}<a class="btn-secondary" href="{{ request.url.include_query_params(page=page.page + 1) }}">Next</a>{% endif %}
+    </span>
+  </nav>
+  {% endif %}
+{%- endmacro %}
+
+{% macro search(placeholder="Search", extra=None) -%}
+<form method="get" class="flex flex-wrap items-end gap-2" role="search">
+  <div class="min-w-48 flex-1">
+    <label class="sr-only" for="q">{{ placeholder }}</label>
+    <input class="field-input" id="q" name="q" type="search" placeholder="{{ placeholder }}" value="{{ request.query_params.get('q', '') }}">
+  </div>
+  {% if extra %}{{ extra }}{% endif %}
+  <button class="btn-secondary" type="submit">Search</button>
+</form>
+{%- endmacro %}
+
+{% macro tbc(value) -%}{% if value is not none and value != "" %}{{ value }}{% else %}<span class="text-slate">[TBC]</span>{% endif %}{%- endmacro %}
+
+{% macro dl_row(label, value) -%}
+<div class="grid grid-cols-1 gap-1 border-t border-line py-2.5 sm:grid-cols-3">
+  <dt class="text-sm text-slate">{{ label }}</dt>
+  <dd class="text-sm sm:col-span-2">{% if value is not none and value != "" %}{{ value }}{% else %}<span class="text-slate">—</span>{% endif %}</dd>
+</div>
+{%- endmacro %}

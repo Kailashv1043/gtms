@@ -2,7 +2,7 @@ from fastapi.routing import APIRoute
 from sqlalchemy import select
 
 from gtms.audit.models import AuditLog
-from gtms.auth.deps import verify_csrf
+from gtms.auth.deps import require_owner, verify_csrf
 from gtms.auth.models import User
 from gtms.main import create_app
 from gtms.web.nav import SECTIONS
@@ -60,12 +60,31 @@ def test_post_without_csrf_token_is_rejected(client, owner):
     assert response.status_code == 403
 
 
+def api_routes(routes):
+    """Every APIRoute, including those inside included routers (which this
+    FastAPI version keeps as nested router objects rather than flattening)."""
+    for route in routes:
+        if isinstance(route, APIRoute):
+            yield route
+        nested = getattr(route, "original_router", None)
+        if nested is not None:
+            yield from api_routes(nested.routes)
+
+
 def test_every_post_route_checks_csrf():
-    app = create_app()
-    for route in app.routes:
-        if isinstance(route, APIRoute) and route.methods & {"POST", "PUT", "PATCH", "DELETE"}:
+    routes = list(api_routes(create_app().routes))
+    writes = [r for r in routes if r.methods & {"POST", "PUT", "PATCH", "DELETE"}]
+    assert len(writes) > 20  # guards against this check silently seeing nothing
+    for route in writes:
+        calls = [d.call for d in route.dependant.dependencies]
+        assert verify_csrf in calls, f"{route.path} is missing verify_csrf"
+
+
+def test_every_admin_route_requires_the_owner():
+    for route in api_routes(create_app().routes):
+        if route.path.startswith("/admin"):
             calls = [d.call for d in route.dependant.dependencies]
-            assert verify_csrf in calls, f"{route.path} is missing verify_csrf"
+            assert require_owner in calls, f"{route.path} is missing require_owner"
 
 
 def test_password_is_hashed(owner, db):
