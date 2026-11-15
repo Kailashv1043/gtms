@@ -3,7 +3,7 @@ import uuid
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import Date, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Date, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from gtms.db import Base, SoftDelete, Timestamps, UUIDPk, enum_column, fk
@@ -51,7 +51,16 @@ class ProductSupplier(UUIDPk, Timestamps, Base):
     in supplier_quotations, so this row may be updated without losing evidence."""
 
     __tablename__ = "product_suppliers"
-    __table_args__ = (UniqueConstraint("product_id", "supplier_id"),)
+    __table_args__ = (
+        UniqueConstraint("product_id", "supplier_id"),
+        # At most one preferred supplier per product.
+        Index(
+            "uq_product_suppliers_one_preferred",
+            "product_id",
+            unique=True,
+            postgresql_where=text("is_preferred"),
+        ),
+    )
 
     product_id: Mapped[uuid.UUID] = fk("products.id")
     supplier_id: Mapped[uuid.UUID] = fk("suppliers.id")

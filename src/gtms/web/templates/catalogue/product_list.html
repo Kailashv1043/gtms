@@ -1,0 +1,46 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block actions %}
+<a class="btn-secondary" href="/admin/products/categories">Categories</a>
+<a class="btn-primary" href="/admin/products/new">New product</a>
+{% endblock %}
+{% block content %}
+<div class="mt-6">
+  {% set filters %}
+  <div>
+    <label class="sr-only" for="category">Category</label>
+    <select class="field-input" id="category" name="category">
+      <option value="">All categories</option>
+      {% for value, text in category_options %}<option value="{{ value }}" {% if request.query_params.get('category') == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endset %}
+  {{ ui.search("Search name or SKU", filters) }}
+</div>
+
+{% if page.items %}
+<div class="card mt-4 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Unit</th><th class="num">MOQ</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for p in page.items %}
+      <tr>
+        <td><a class="link" href="/admin/products/{{ p.id }}">{{ p.name }}</a></td>
+        <td class="whitespace-nowrap">{{ p.sku }}</td>
+        <td>{{ categories[p.category_id].name if p.category_id in categories else "" }}</td>
+        <td>{{ p.unit }}</td>
+        <td class="num">{{ ui.tbc(p.moq|number if p.moq is not none else none) }}</td>
+        <td>{% if p.archived_at %}{{ ui.badge("archived") }}{% elif not p.is_active %}{{ ui.badge("inactive") }}{% else %}{{ ui.badge("active") }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ ui.pagination(page) }}
+{% elif request.query_params.get('q') or request.query_params.get('category') %}
+<div class="mt-4">{{ ui.empty("No products match that search.") }}</div>
+{% else %}
+<div class="mt-4">{{ ui.empty("No products yet. Add one, or import the website's catalogue with `uv run gtms import-products`.", "/admin/products/new", "New product") }}</div>
+{% endif %}
+<p class="mt-4 text-sm">{% if archived %}<a class="link" href="/admin/products">Show current products</a>{% else %}<a class="link" href="/admin/products?archived=1">Show archived products</a>{% endif %}</p>
+{% endblock %}

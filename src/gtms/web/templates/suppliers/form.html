@@ -1,0 +1,45 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}{{ "Edit " ~ supplier.company_name if supplier else "New supplier" }}{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/suppliers">Suppliers</a></p>{% endblock %}
+{% block content %}
+<form method="post" action="{{ '/admin/suppliers/' ~ supplier.id if supplier else '/admin/suppliers' }}" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf() }}
+  {{ ui.form_errors(errors) }}
+  <section class="card space-y-4 p-6">
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.input("company_name", "Company name", values, errors, required=True) }}
+      {{ ui.select("status", "Status", status_options, values, errors, required=True, blank=none) }}
+      {{ ui.input("contact_name", "Contact person", values, errors) }}
+      {{ ui.input("email", "Email", values, errors, type="email") }}
+      {{ ui.input("phone", "Phone", values, errors, type="tel") }}
+      {{ ui.input("whatsapp", "WhatsApp", values, errors, type="tel") }}
+    </div>
+  </section>
+  <section class="card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">Address</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.input("address_line1", "Address line 1", values, errors) }}
+      {{ ui.input("address_line2", "Address line 2", values, errors) }}
+      {{ ui.input("city", "City", values, errors) }}
+      {{ ui.input("state", "State", values, errors) }}
+      {{ ui.input("postal_code", "PIN code", values, errors, attrs='inputmode="numeric"') }}
+      {{ ui.input("country", "Country", values, errors, required=True) }}
+    </div>
+  </section>
+  <section class="card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">Terms and registrations</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.input("gstin", "GSTIN", values, errors, hint="15 characters. Only as shown on their GST certificate or invoice.", attrs='maxlength="15" autocapitalize="characters"') }}
+      {{ ui.input("iec", "IEC", values, errors, hint="10 characters, if they export themselves.", attrs='maxlength="10" autocapitalize="characters"') }}
+      {{ ui.input("payment_terms", "Usual payment terms", values, errors) }}
+    </div>
+    {{ ui.textarea("performance_notes", "Performance notes", values, errors, hint="Quality, punctuality and communication, from real orders.") }}
+    {{ ui.textarea("notes", "Notes", values, errors) }}
+  </section>
+  <div class="flex gap-2">
+    <button class="btn-primary" type="submit">Save supplier</button>
+    <a class="btn-secondary" href="{{ '/admin/suppliers/' ~ supplier.id if supplier else '/admin/suppliers' }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

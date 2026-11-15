@@ -1,0 +1,33 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}{{ "Edit " ~ buyer.company_name if buyer else "New buyer" }}{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/buyers">Buyers</a></p>{% endblock %}
+{% block content %}
+<form method="post" action="{{ '/admin/buyers/' ~ buyer.id if buyer else '/admin/buyers' }}" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf() }}
+  {{ ui.form_errors(errors) }}
+  <section class="card space-y-4 p-6">
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.input("company_name", "Company name", values, errors, required=True) }}
+      {{ ui.select("buyer_type", "Buyer type", type_options, values, errors, required=True, blank=none, hint="Indian merchant exporters buy from you domestically; overseas importers buy for export.") }}
+      {{ ui.input("country", "Country", values, errors, required=True) }}
+      {{ ui.select("status", "Status", status_options, values, errors, required=True, blank=none) }}
+      {{ ui.input("preferred_currency", "Preferred currency", values, errors, required=True, hint="ISO code, e.g. INR, USD, EUR.", attrs='maxlength="3" autocapitalize="characters"') }}
+      {{ ui.input("tax_registration", "Tax registration", values, errors, hint="GSTIN for an Indian buyer, or their own tax ID abroad.") }}
+      {{ ui.input("email", "Company email", values, errors, type="email") }}
+      {{ ui.input("phone", "Phone", values, errors, type="tel", hint="With country code.") }}
+      {{ ui.input("website", "Website", values, errors) }}
+      {{ ui.input("payment_terms", "Usual payment terms", values, errors) }}
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.textarea("billing_address", "Billing address", values, errors) }}
+      {{ ui.textarea("shipping_address", "Delivery address", values, errors) }}
+    </div>
+    {{ ui.textarea("notes", "Notes", values, errors) }}
+  </section>
+  <div class="flex gap-2">
+    <button class="btn-primary" type="submit">Save buyer</button>
+    <a class="btn-secondary" href="{{ '/admin/buyers/' ~ buyer.id if buyer else '/admin/buyers' }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

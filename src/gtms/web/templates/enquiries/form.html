@@ -1,0 +1,48 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}New enquiry{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/enquiries">Enquiries</a></p>{% endblock %}
+{% block content %}
+<form method="post" action="/admin/enquiries" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf() }}
+  {{ ui.form_errors(errors) }}
+  <section class="card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">Buyer</h2>
+    {{ ui.select("buyer_id", "Existing buyer", buyer_options, values, errors, blank="New buyer (enter below)") }}
+    <details class="rounded-md border border-line p-4" {% if not values.get('buyer_id') %}open{% endif %}>
+      <summary class="cursor-pointer text-sm font-semibold">New buyer</summary>
+      <div class="mt-3 grid gap-3 sm:grid-cols-3">
+        {{ ui.input("new_buyer_company", "Company name", values, errors) }}
+        {{ ui.input("new_buyer_country", "Country", values, errors) }}
+        {{ ui.select("new_buyer_type", "Buyer type", type_options, values, errors, blank=none) }}
+      </div>
+      <p class="mt-2 text-xs text-slate">Only used when no existing buyer is chosen. Add contacts on the buyer's page afterwards.</p>
+    </details>
+  </section>
+
+  <section class="card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">Request</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.select("source", "Source", source_options, values, errors, required=True, blank=none) }}
+      {{ ui.input("needed_by", "Needed by", values, errors, type="date") }}
+      {{ ui.input("delivery_point", "Delivery point", values, errors, hint="City, port or the buyer's warehouse.") }}
+      {{ ui.input("destination_country", "Destination country", values, errors, hint="Where the goods finally go, if known.") }}
+    </div>
+    {{ ui.textarea("notes", "Notes", values, errors) }}
+  </section>
+
+  <section class="card p-6">
+    <h2 class="text-lg font-semibold">Items requested</h2>
+    <div id="item-rows" class="mt-4 space-y-3">
+      {% for line in lines %}{% set i = loop.index0 %}{% include "enquiries/_item_row.html" %}{% endfor %}
+    </div>
+    <template id="item-row-template">{% with line = {}, i = none %}{% include "enquiries/_item_row.html" %}{% endwith %}</template>
+    <button type="button" class="btn-secondary mt-3" data-add-row="item-row-template" data-target="#item-rows">Add item</button>
+  </section>
+
+  <div class="flex gap-2">
+    <button class="btn-primary" type="submit">Create enquiry</button>
+    <a class="btn-secondary" href="/admin/enquiries">Cancel</a>
+  </div>
+</form>
+{% endblock %}

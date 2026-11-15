@@ -1,0 +1,49 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}Offer from {{ supplier.company_name }}{% endblock %}
+{% block subtitle %}<p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate">Received {{ quotation.received_on|date }}{% if quotation.supplier_reference %} · ref. {{ quotation.supplier_reference }}{% endif %} · {{ ui.badge(quotation.status) }}</p>{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/suppliers/{{ supplier.id }}">{{ supplier.company_name }}</a></p>{% endblock %}
+{% block content %}
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <section class="card p-6 lg:col-span-2">
+    <h2 class="text-lg font-semibold">Terms</h2>
+    <dl class="mt-3">
+      {{ ui.dl_row("Currency", quotation.currency) }}
+      {{ ui.dl_row("Valid until", (quotation.valid_until|date ~ (" (expired)" if quotation.valid_until and quotation.valid_until < today else "")) if quotation.valid_until else none) }}
+      {{ ui.dl_row("Payment terms", quotation.payment_terms) }}
+      {% if enquiry %}<div class="grid grid-cols-1 gap-1 border-t border-line py-2.5 sm:grid-cols-3"><dt class="text-sm text-slate">Enquiry</dt><dd class="text-sm sm:col-span-2"><a class="link" href="/admin/enquiries/{{ enquiry.id }}">{{ enquiry.enquiry_number }}</a></dd></div>{% endif %}
+    </dl>
+  </section>
+  <section class="card p-6">
+    <h2 class="text-lg font-semibold">Status</h2>
+    <form method="post" action="/admin/suppliers/offers/{{ quotation.id }}/status" class="mt-3 space-y-3">
+      {{ ui.csrf() }}
+      {{ ui.select("status", "Status", status_options, {"status": quotation.status}, {}, required=True, blank=none) }}
+      {{ ui.textarea("notes", "Notes", {"notes": quotation.notes}, {}, rows=3) }}
+      <button class="btn-primary" type="submit">Update</button>
+    </form>
+  </section>
+</div>
+
+<section class="card mt-6 p-6">
+  <h2 class="text-lg font-semibold">Lines</h2>
+  <p class="mt-1 text-sm text-slate">As offered. These can't be edited.</p>
+  <div class="mt-3 overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Item</th><th class="num">Unit price</th><th class="num">Quantity</th><th class="num">MOQ</th><th class="num">Available</th><th class="num">Lead time</th></tr></thead>
+      <tbody>
+      {% for item in items %}
+        <tr>
+          <td>{{ item.description }}{% if item.product_id and item.product_id in products %}<br><a class="link text-xs" href="/admin/suppliers/compare?product={{ item.product_id }}">Compare {{ products[item.product_id].name }}</a>{% endif %}</td>
+          <td class="num font-semibold">{{ item.unit_price|money(quotation.currency) }} / {{ item.unit }}</td>
+          <td class="num">{{ item.quantity|number if item.quantity is not none else "—" }}</td>
+          <td class="num">{{ item.moq|number if item.moq is not none else "—" }}</td>
+          <td class="num">{{ item.available_quantity|number if item.available_quantity is not none else "—" }}</td>
+          <td class="num">{{ (item.lead_time_days ~ " days") if item.lead_time_days is not none else "—" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

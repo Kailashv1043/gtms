@@ -1,0 +1,22 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}Edit {{ enquiry.enquiry_number }}{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/enquiries/{{ enquiry.id }}">{{ enquiry.enquiry_number }}</a></p>{% endblock %}
+{% block content %}
+<form method="post" action="/admin/enquiries/{{ enquiry.id }}" class="card mt-6 max-w-3xl space-y-4 p-6" novalidate>
+  {{ ui.csrf() }}
+  {{ ui.form_errors(errors) }}
+  <div class="grid gap-4 sm:grid-cols-2">
+    {{ ui.select("source", "Source", source_options, values, errors, required=True, blank=none) }}
+    {{ ui.input("needed_by", "Needed by", values, errors, type="date") }}
+    {{ ui.input("delivery_point", "Delivery point", values, errors) }}
+    {{ ui.input("destination_country", "Destination country", values, errors) }}
+  </div>
+  {{ ui.textarea("notes", "Notes", values, errors) }}
+  <p class="text-xs text-slate">Items are added and removed on the enquiry page. The buyer can't be changed; record a new enquiry instead.</p>
+  <div class="flex gap-2">
+    <button class="btn-primary" type="submit">Save</button>
+    <a class="btn-secondary" href="/admin/enquiries/{{ enquiry.id }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

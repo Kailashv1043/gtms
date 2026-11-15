@@ -1,0 +1,26 @@
+{# One requested line. `line` holds submitted values; `i` the row index (or none). #}
+<div class="rounded-md border border-line p-3" data-row>
+  <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="sm:col-span-2">
+      <label class="field-label">Product</label>
+      <select class="field-input" name="item_product_id">
+        <option value="">Not in the catalogue</option>
+        {% for value, text in product_options %}<option value="{{ value }}" {% if line.product_id and line.product_id|string == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="sm:col-span-2">
+      <label class="field-label">Description <span class="font-normal text-slate">(optional if a product is chosen)</span></label>
+      <input class="field-input" name="item_description" value="{{ line.description or '' }}" placeholder="What the buyer asked for">
+    </div>
+    <div><label class="field-label">Quantity</label><input class="field-input" name="item_quantity" inputmode="decimal" value="{{ line.quantity if line.quantity is not none else '' }}"></div>
+    <div><label class="field-label">Unit</label><input class="field-input" name="item_unit" value="{{ line.unit or '' }}" placeholder="kg, MT…"></div>
+    <div><label class="field-label">Target price</label><input class="field-input" name="item_target_price" inputmode="decimal" value="{{ line.target_price or '' }}"></div>
+    <div><label class="field-label">Currency</label><input class="field-input" name="item_target_currency" maxlength="3" value="{{ line.target_currency or '' }}" placeholder="INR"></div>
+    <div class="sm:col-span-2 lg:col-span-4">
+      <label class="field-label">Specification notes</label>
+      <input class="field-input" name="item_spec_notes" value="{{ line.spec_notes or '' }}" placeholder="Grade, moisture, packing…">
+    </div>
+  </div>
+  {% if i is not none and errors.get('item' ~ i) %}<p class="mt-2 text-sm text-danger">{{ errors['item' ~ i] }}</p>{% endif %}
+  <button type="button" class="btn-secondary mt-3" data-remove-row>Remove line</button>
+</div>

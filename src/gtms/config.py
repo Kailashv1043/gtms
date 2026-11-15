@@ -19,5 +19,10 @@ class Settings(BaseSettings):
     login_max_failures: int = 5
     login_window_seconds: int = 15 * 60
 
+    # The public website's API, for importing quote requests. The key must match
+    # ADMIN_API_KEY on the website. Both unset means import is switched off.
+    website_api_url: str | None = None
+    website_api_key: str | None = None
+
 
 settings = Settings()

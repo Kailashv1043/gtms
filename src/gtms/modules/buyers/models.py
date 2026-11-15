@@ -1,7 +1,7 @@
 import enum
 import uuid
 
-from sqlalchemy import String, Text
+from sqlalchemy import Index, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from gtms.db import Base, SoftDelete, Timestamps, UUIDPk, enum_column, fk
@@ -44,6 +44,15 @@ class Buyer(UUIDPk, Timestamps, SoftDelete, Base):
 
 class BuyerContact(UUIDPk, Timestamps, Base):
     __tablename__ = "buyer_contacts"
+    __table_args__ = (
+        # At most one primary contact per buyer.
+        Index(
+            "uq_buyer_contacts_one_primary",
+            "buyer_id",
+            unique=True,
+            postgresql_where=text("is_primary"),
+        ),
+    )
 
     buyer_id: Mapped[uuid.UUID] = fk("buyers.id", ondelete="CASCADE")
     name: Mapped[str] = mapped_column(String(120))

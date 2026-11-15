@@ -27,6 +27,24 @@ scope and `README.md` for commands. The public website is a separate project at
   route depends on `verify_csrf`, and a test enforces it.
 - Internal fields (supplier costs, `internal_*`, `unit_cost_base`,
   `cost_breakdown`, `storage_key`) must never appear in anything buyer-facing.
+- Module routers are registered in `main.py` before `web/admin.py`, whose
+  `/admin/{slug}` catch-all serves "planned" pages for unbuilt modules. Inside a
+  router, put fixed paths (`/compare`, `/new`) before `/{id}` paths.
+
+## Page patterns (follow the buyers module)
+
+- Forms: a Pydantic schema in `schemas.py`; parse with `web.forms.parse_form`
+  (blank becomes None, a missing checkbox becomes False). Business-rule failures
+  raise `FormError(field, message)` from the service. On error, re-render with
+  status 422 and the submitted values.
+- Line items are repeated inputs named `<prefix>_<field>`, read with
+  `web.forms.rows`; each row template emits every field so the columns line up.
+  New rows come from a `<template>` plus `data-add-row` in `static/app.js`.
+- Pages use `web.pages.render`, `redirect` (303) and `flash`. Templates import
+  `components/ui.html` `with context`.
+- No inline scripts or `onclick`: the CSP is `default-src 'self'`.
+- After changing templates or `input.css`, rebuild `app.css` (README, Develop).
+  Tailwind only emits classes it finds.
 
 ## Data rules (blueprint §5)
 

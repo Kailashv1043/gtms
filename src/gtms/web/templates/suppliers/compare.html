@@ -1,0 +1,27 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% import "suppliers/_offers.html" as offers_ui with context %}
+{% block heading %}Compare supplier offers{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/suppliers">Suppliers</a></p>{% endblock %}
+{% block content %}
+<form method="get" class="mt-6 flex flex-wrap items-end gap-2">
+  <div class="min-w-64 flex-1">
+    <label class="field-label" for="product">Product</label>
+    <select class="field-input" id="product" name="product">
+      <option value="">Choose a product…</option>
+      {% for value, text in product_options %}<option value="{{ value }}" {% if product and value == product.id|string %}selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn-secondary" type="submit">Show offers</button>
+</form>
+
+{% if product %}
+<section class="card mt-6 p-6">
+  <h2 class="text-lg font-semibold"><a class="link" href="/admin/products/{{ product.id }}">{{ product.name }}</a></h2>
+  <p class="mt-1 text-sm text-slate">Current offers first, cheapest first within each currency. Expired and rejected offers are greyed out.</p>
+  {{ offers_ui.table(offers) }}
+</section>
+{% elif not product_options %}
+<div class="mt-6">{{ ui.empty("Add products to the catalogue before comparing offers.", "/admin/products/new", "New product") }}</div>
+{% endif %}
+{% endblock %}

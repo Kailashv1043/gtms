@@ -1,0 +1,25 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}{{ "Edit " ~ category.name if category else "New category" }}{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/products/categories">Categories</a></p>{% endblock %}
+{% block content %}
+<form method="post" action="{{ '/admin/products/categories/' ~ category.id if category else '/admin/products/categories' }}" class="card mt-6 max-w-2xl space-y-4 p-6" novalidate>
+  {{ ui.csrf() }}
+  {{ ui.form_errors(errors) }}
+  {{ ui.input("name", "Name", values, errors, required=True) }}
+  {{ ui.input("slug", "Slug", values, errors, hint="Left blank, it's made from the name.") }}
+  {{ ui.select("parent_id", "Parent category", parent_options, values, errors, blank="None (top level)") }}
+  {{ ui.textarea("description", "Description", values, errors) }}
+  {{ ui.checkbox("is_active", "Active", values) }}
+  <div class="flex gap-2">
+    <button class="btn-primary" type="submit">Save category</button>
+    <a class="btn-secondary" href="/admin/products/categories">Cancel</a>
+  </div>
+</form>
+{% if category %}
+<form method="post" action="/admin/products/categories/{{ category.id }}/archive" class="mt-6" data-confirm="Archive {{ category.name }}?">
+  {{ ui.csrf() }}
+  <button class="btn-danger" type="submit">Archive category</button>
+</form>
+{% endif %}
+{% endblock %}

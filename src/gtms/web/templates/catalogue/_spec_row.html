@@ -1,0 +1,9 @@
+{# One specification row. `spec` may be empty; `i` is the row index for errors. #}
+<div class="grid grid-cols-[1fr_1fr_auto] items-start gap-2" data-row>
+  <div>
+    <input class="field-input" name="spec_label" aria-label="Specification" placeholder="e.g. Moisture (max)" value="{{ spec.label or '' }}">
+    {% if i is not none and errors.get('spec' ~ i ~ '.label') %}<p class="mt-1 text-sm text-danger">{{ errors['spec' ~ i ~ '.label'] }}</p>{% endif %}
+  </div>
+  <input class="field-input" name="spec_value" aria-label="Value" placeholder="Value (blank means [TBC])" value="{{ spec.value or '' }}">
+  <button type="button" class="btn-secondary" data-remove-row>Remove</button>
+</div>

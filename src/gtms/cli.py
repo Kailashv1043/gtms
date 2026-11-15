@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -5,6 +6,8 @@ from sqlalchemy import select
 
 from gtms.auth.service import AuthError, create_owner
 from gtms.db import get_session
+from gtms.modules.catalogue.importer import import_products
+from gtms.modules.enquiries.rfq_import import RfqImportError, import_rfqs, website_client
 from gtms.modules.finance.models import ExpenseCategory
 from gtms.modules.settings.models import CompanySettings, Incoterm
 
@@ -81,3 +84,50 @@ def seed() -> None:
 
         db.commit()
     typer.secho("Reference data is up to date.", fg=typer.colors.GREEN)
+
+
+@app.command("import-products")
+def import_products_cmd(
+    folder: Annotated[
+        Path,
+        typer.Argument(
+            help="The website's web/content/products folder.", exists=True, file_okay=False
+        ),
+    ],
+) -> None:
+    """Add products from the website's catalogue files. Existing products are left as they are."""
+    with get_session() as db:
+        result = import_products(db, folder)
+        db.commit()
+    for slug in result.created:
+        typer.echo(f"Created {slug}")
+    for slug in result.skipped:
+        typer.echo(f"Skipped {slug} (already in GTMS)")
+    for error in result.errors:
+        typer.secho(f"Could not read {error}", fg=typer.colors.RED, err=True)
+    typer.secho(
+        f"{len(result.created)} created, {len(result.skipped)} skipped.", fg=typer.colors.GREEN
+    )
+    if result.errors:
+        raise typer.Exit(1)
+
+
+@app.command("import-rfqs")
+def import_rfqs_cmd() -> None:
+    """Pull new quote requests from the website and add them as enquiries."""
+    try:
+        with get_session() as db, website_client() as client:
+            result = import_rfqs(db, client)
+            db.commit()
+    except RfqImportError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(1) from exc
+    for number in result.created:
+        typer.echo(f"Created {number}")
+    for failure in result.failed:
+        typer.secho(f"Skipped {failure}", fg=typer.colors.YELLOW, err=True)
+    typer.secho(
+        f"{len(result.created)} new ({result.new_buyers} new buyers), "
+        f"{result.already_imported} already imported.",
+        fg=typer.colors.GREEN,
+    )

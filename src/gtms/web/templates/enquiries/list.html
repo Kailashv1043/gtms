@@ -1,0 +1,47 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block actions %}
+<form method="post" action="/admin/enquiries/import">
+  {{ ui.csrf() }}
+  <button class="btn-secondary" type="submit" {% if not import_configured %}title="Set WEBSITE_API_URL and WEBSITE_API_KEY in .env first"{% endif %}>Import from website</button>
+</form>
+<a class="btn-primary" href="/admin/enquiries/new">New enquiry</a>
+{% endblock %}
+{% block content %}
+<nav class="mt-6 flex flex-wrap gap-2 text-sm" aria-label="Filter by status">
+  {% set base = "/admin/enquiries" %}
+  <a class="rounded-full border px-3 py-1 {% if not current_status %}border-ink bg-ink text-white{% else %}border-line bg-white{% endif %}" href="{{ base }}">All</a>
+  <a class="rounded-full border px-3 py-1 {% if current_status == 'open' %}border-ink bg-ink text-white{% else %}border-line bg-white{% endif %}" href="{{ base }}?status=open">Open <span class="opacity-75">{{ open_count }}</span></a>
+  {% for s in statuses %}
+  <a class="rounded-full border px-3 py-1 {% if current_status == s.value %}border-ink bg-ink text-white{% else %}border-line bg-white{% endif %}" href="{{ base }}?status={{ s.value }}">{{ s.value|label }} <span class="opacity-75">{{ counts.get(s.value, 0) }}</span></a>
+  {% endfor %}
+</nav>
+
+<div class="mt-4">{{ ui.search("Search number, website reference or buyer") }}</div>
+
+{% if page.items %}
+<div class="card mt-4 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Number</th><th>Buyer</th><th>Received</th><th>Source</th><th>Follow-up</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for e in page.items %}{% set b = buyers.get(e.buyer_id) %}
+      <tr>
+        <td class="whitespace-nowrap"><a class="link" href="/admin/enquiries/{{ e.id }}">{{ e.enquiry_number }}</a></td>
+        <td>{% if b %}<a class="link" href="/admin/buyers/{{ b.id }}">{{ b.company_name }}</a> <span class="text-slate">· {{ b.country }}</span>{% endif %}</td>
+        <td class="whitespace-nowrap">{{ e.received_at|date }}</td>
+        <td>{{ e.source|label }}</td>
+        <td class="whitespace-nowrap {% if e.follow_up_on and e.follow_up_on < today %}font-semibold text-danger{% endif %}">{{ e.follow_up_on|date or "—" }}{% if e.follow_up_on and e.follow_up_on < today %} (overdue){% endif %}</td>
+        <td>{{ ui.badge(e.status) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ ui.pagination(page) }}
+{% elif request.query_params.get('q') or current_status %}
+<div class="mt-4">{{ ui.empty("No enquiries match.") }}</div>
+{% else %}
+<div class="mt-4">{{ ui.empty("No enquiries yet. Record one, or import quote requests from the website.", "/admin/enquiries/new", "New enquiry") }}</div>
+{% endif %}
+<p class="mt-4 text-sm">{% if archived %}<a class="link" href="/admin/enquiries">Show current enquiries</a>{% else %}<a class="link" href="/admin/enquiries?archived=1">Show archived enquiries</a>{% endif %}</p>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}{{ buyer.company_name }}{% endblock %}
+{% block subtitle %}<p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate">{{ buyer.buyer_type|label }} · {{ buyer.country }} · {{ ui.badge("archived" if buyer.archived_at else buyer.status) }}</p>{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/buyers">Buyers</a></p>{% endblock %}
+{% block actions %}
+{% if not buyer.archived_at %}
+<a class="btn-secondary" href="/admin/enquiries/new?buyer={{ buyer.id }}">New enquiry</a>
+<a class="btn-primary" href="/admin/buyers/{{ buyer.id }}/edit">Edit</a>
+{% endif %}
+{% endblock %}
+{% block content %}
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <section class="card p-6">
+    <h2 class="text-lg font-semibold">Details</h2>
+    <dl class="mt-3">
+      {{ ui.dl_row("Preferred currency", buyer.preferred_currency) }}
+      {{ ui.dl_row("Payment terms", buyer.payment_terms) }}
+      {{ ui.dl_row("Tax registration", buyer.tax_registration) }}
+      {{ ui.dl_row("Email", buyer.email) }}
+      {{ ui.dl_row("Phone", buyer.phone) }}
+      {{ ui.dl_row("Website", buyer.website) }}
+      {{ ui.dl_row("Billing address", buyer.billing_address) }}
+      {{ ui.dl_row("Delivery address", buyer.shipping_address) }}
+    </dl>
+    {% if buyer.notes %}<p class="mt-4 max-w-prose text-sm whitespace-pre-line">{{ buyer.notes }}</p>{% endif %}
+  </section>
+
+  <section class="card p-6" id="contacts">
+    <h2 class="text-lg font-semibold">Contacts</h2>
+    {% if contacts %}
+    <ul class="mt-3 divide-y divide-line">
+      {% for c in contacts %}
+      <li class="flex flex-wrap items-start justify-between gap-3 py-3">
+        <div class="min-w-0 text-sm">
+          <p class="font-semibold">{{ c.name }} {% if c.is_primary %}{{ ui.badge("primary") }}{% endif %}</p>
+          {% if c.role %}<p class="text-slate">{{ c.role }}</p>{% endif %}
+          <p class="break-all">{{ [c.email, c.phone, ("WhatsApp " ~ c.whatsapp) if c.whatsapp else none]|select|join(" · ") }}</p>
+        </div>
+        {% if not buyer.archived_at %}
+        <div class="flex gap-2">
+          {% if not c.is_primary %}
+          <form method="post" action="/admin/buyers/{{ buyer.id }}/contacts/{{ c.id }}/primary">{{ ui.csrf() }}<button class="btn-secondary" type="submit">Make primary</button></form>
+          {% endif %}
+          <form method="post" action="/admin/buyers/{{ buyer.id }}/contacts/{{ c.id }}/remove" data-confirm="Remove {{ c.name }}?">{{ ui.csrf() }}<button class="btn-secondary" type="submit">Remove</button></form>
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-3 text-sm text-slate">No contacts yet.</p>
+    {% endif %}
+
+    {% if not buyer.archived_at %}
+    <details class="mt-4" {% if contact_errors %}open{% endif %}>
+      <summary class="cursor-pointer text-sm font-semibold">Add a contact</summary>
+      <form method="post" action="/admin/buyers/{{ buyer.id }}/contacts" class="mt-3 space-y-3" novalidate>
+        {{ ui.csrf() }}
+        {{ ui.form_errors(contact_errors) }}
+        <div class="grid gap-3 sm:grid-cols-2">
+          {{ ui.input("name", "Name", contact_values, contact_errors, required=True) }}
+          {{ ui.input("role", "Role", contact_values, contact_errors) }}
+          {{ ui.input("email", "Email", contact_values, contact_errors, type="email") }}
+          {{ ui.input("phone", "Phone", contact_values, contact_errors, type="tel") }}
+          {{ ui.input("whatsapp", "WhatsApp", contact_values, contact_errors, type="tel") }}
+        </div>
+        {{ ui.checkbox("is_primary", "Primary contact", contact_values) }}
+        <button class="btn-primary" type="submit">Add contact</button>
+      </form>
+    </details>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card mt-6 p-6">
+  <h2 class="text-lg font-semibold">Enquiries</h2>
+  {% if enquiries %}
+  <div class="mt-3 overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Number</th><th>Received</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for e in enquiries %}
+        <tr>
+          <td><a class="link" href="/admin/enquiries/{{ e.id }}">{{ e.enquiry_number }}</a></td>
+          <td>{{ e.received_at|date }}</td>
+          <td>{{ e.source|label }}</td>
+          <td>{{ ui.badge(e.status) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="mt-3 text-sm text-slate">No enquiries from this buyer yet.</p>
+  {% endif %}
+</section>
+
+{% if not buyer.archived_at %}
+<form method="post" action="/admin/buyers/{{ buyer.id }}/archive" class="mt-6" data-confirm="Archive {{ buyer.company_name }}? Their enquiries stay on record.">
+  {{ ui.csrf() }}
+  <button class="btn-danger" type="submit">Archive buyer</button>
+</form>
+{% endif %}
+{% endblock %}

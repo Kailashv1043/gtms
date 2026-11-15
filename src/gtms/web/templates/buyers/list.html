@@ -1,0 +1,42 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block actions %}<a class="btn-primary" href="/admin/buyers/new">New buyer</a>{% endblock %}
+{% block content %}
+<div class="mt-6">
+  {% set filters %}
+  <div>
+    <label class="sr-only" for="status">Status</label>
+    <select class="field-input" id="status" name="status">
+      <option value="">All statuses</option>
+      {% for value, text in status_options %}<option value="{{ value }}" {% if request.query_params.get('status') == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endset %}
+  {{ ui.search("Search company, contact, email or country", filters) }}
+</div>
+
+{% if page.items %}
+<div class="card mt-4 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Company</th><th>Type</th><th>Country</th><th>Currency</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for b in page.items %}
+      <tr>
+        <td><a class="link" href="/admin/buyers/{{ b.id }}">{{ b.company_name }}</a></td>
+        <td>{{ b.buyer_type|label }}</td>
+        <td>{{ b.country }}</td>
+        <td>{{ b.preferred_currency }}</td>
+        <td>{{ ui.badge("archived" if b.archived_at else b.status) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ ui.pagination(page) }}
+{% elif request.query_params.get('q') or request.query_params.get('status') %}
+<div class="mt-4">{{ ui.empty("No buyers match that search.") }}</div>
+{% else %}
+<div class="mt-4">{{ ui.empty("No buyers yet. Add one, or import quote requests from the website on the Enquiries page.", "/admin/buyers/new", "New buyer") }}</div>
+{% endif %}
+<p class="mt-4 text-sm">{% if archived %}<a class="link" href="/admin/buyers">Show current buyers</a>{% else %}<a class="link" href="/admin/buyers?archived=1">Show archived buyers</a>{% endif %}</p>
+{% endblock %}

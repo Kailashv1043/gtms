@@ -1,0 +1,28 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}Categories{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/products">Products</a></p>{% endblock %}
+{% block actions %}<a class="btn-primary" href="/admin/products/categories/new">New category</a>{% endblock %}
+{% block content %}
+{% if choices %}
+<div class="card mt-6 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Category</th><th>Slug</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for id, path in choices %}{% set c = categories[id] %}
+      <tr>
+        <td>{{ path }}</td>
+        <td>{{ c.slug }}</td>
+        <td>{{ ui.badge("active" if c.is_active else "inactive") }}</td>
+        <td class="num">
+          <a class="link" href="/admin/products/categories/{{ c.id }}/edit">Edit</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="mt-6">{{ ui.empty("No categories yet.", "/admin/products/categories/new", "New category") }}</div>
+{% endif %}
+{% endblock %}

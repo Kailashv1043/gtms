@@ -1,0 +1,46 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}{{ "Edit " ~ product.name if product else "New product" }}{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/products">Products</a></p>{% endblock %}
+{% block content %}
+{% if not category_options %}
+<div class="mt-6">{{ ui.empty("Create a category first; every product belongs to one.", "/admin/products/categories/new", "New category") }}</div>
+{% else %}
+<form method="post" action="{{ '/admin/products/' ~ product.id if product else '/admin/products' }}" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf() }}
+  {{ ui.form_errors(errors) }}
+  <section class="card space-y-4 p-6">
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.input("name", "Name", values, errors, required=True) }}
+      {{ ui.select("category_id", "Category", category_options, values, errors, required=True) }}
+      {{ ui.input("sku", "SKU", values, errors, required=True, hint="Your internal code. Stored in capitals.") }}
+      {{ ui.input("slug", "Slug", values, errors, hint="Matches the website's product slug. Left blank, it's made from the name.") }}
+      {{ ui.input("unit", "Unit", values, errors, required=True, hint="e.g. kg, MT, piece") }}
+      {{ ui.input("moq", "MOQ", values, errors, attrs='inputmode="decimal"', hint="In the unit above. Leave blank until confirmed.") }}
+      {{ ui.input("origin", "Origin", values, errors, hint="Leave blank until confirmed.") }}
+      {{ ui.input("hs_code", "HS code", values, errors, hint="Only once verified on the DGFT or ICEGATE tariff.") }}
+    </div>
+    {{ ui.textarea("description", "Description", values, errors, rows=4) }}
+    <div class="space-y-2">
+      {{ ui.checkbox("is_active", "Active", values, hint="Inactive products stay on record but drop out of pickers.") }}
+      {{ ui.checkbox("is_published", "Published on the website", values, hint="Record only. GTMS does not change the website.") }}
+    </div>
+  </section>
+
+  <section class="card p-6">
+    <h2 class="text-lg font-semibold">Specifications</h2>
+    <p class="mt-1 text-sm text-slate">Leave a value blank until a test report or the supplier confirms it.</p>
+    <div id="spec-rows" class="mt-4 space-y-2">
+      {% for spec in specs %}{% set i = loop.index0 %}{% include "catalogue/_spec_row.html" %}{% endfor %}
+    </div>
+    <template id="spec-row-template">{% with spec = {}, i = none %}{% include "catalogue/_spec_row.html" %}{% endwith %}</template>
+    <button type="button" class="btn-secondary mt-3" data-add-row="spec-row-template" data-target="#spec-rows">Add specification</button>
+  </section>
+
+  <div class="flex gap-2">
+    <button class="btn-primary" type="submit">Save product</button>
+    <a class="btn-secondary" href="{{ '/admin/products/' ~ product.id if product else '/admin/products' }}">Cancel</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

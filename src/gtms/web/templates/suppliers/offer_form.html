@@ -1,0 +1,41 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}Record offer from {{ supplier.company_name }}{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/suppliers/{{ supplier.id }}">{{ supplier.company_name }}</a></p>{% endblock %}
+{% block content %}
+<p class="mt-2 max-w-prose text-sm text-slate">Enter the offer exactly as the supplier gave it. Once saved, prices can't be edited; a new offer is recorded as a new entry, so past offers remain as evidence.</p>
+<form method="post" action="/admin/suppliers/{{ supplier.id }}/offers" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf() }}
+  {{ ui.form_errors(errors) }}
+  <section class="card space-y-4 p-6">
+    <div class="grid gap-4 sm:grid-cols-3">
+      {{ ui.input("received_on", "Received on", values, errors, type="date", required=True) }}
+      {{ ui.input("valid_until", "Valid until", values, errors, type="date") }}
+      {{ ui.input("currency", "Currency", values, errors, required=True, attrs='maxlength="3"') }}
+      {{ ui.input("supplier_reference", "Their reference", values, errors) }}
+      {{ ui.input("payment_terms", "Payment terms", values, errors) }}
+      {% if enquiry_item_options %}
+        <input type="hidden" name="enquiry_id" value="{{ values.enquiry_id }}">
+        <div><p class="field-label">Enquiry</p><p class="py-2 text-sm">{% for v, t in enquiry_options if v == values.enquiry_id|string %}{{ t }}{% else %}Linked enquiry{% endfor %}</p></div>
+      {% else %}
+        {{ ui.select("enquiry_id", "For enquiry", enquiry_options, values, errors, blank="Not for a specific enquiry", hint="To link lines to enquiry items, record the offer from the enquiry's page.") }}
+      {% endif %}
+    </div>
+    {{ ui.textarea("notes", "Notes", values, errors, rows=2) }}
+  </section>
+
+  <section class="card p-6">
+    <h2 class="text-lg font-semibold">Lines</h2>
+    <div id="offer-rows" class="mt-4 space-y-3">
+      {% for line in lines %}{% set i = loop.index0 %}{% include "suppliers/_offer_row.html" %}{% endfor %}
+    </div>
+    <template id="offer-row-template">{% with line = {}, i = none %}{% include "suppliers/_offer_row.html" %}{% endwith %}</template>
+    <button type="button" class="btn-secondary mt-3" data-add-row="offer-row-template" data-target="#offer-rows">Add line</button>
+  </section>
+
+  <div class="flex gap-2">
+    <button class="btn-primary" type="submit">Save offer</button>
+    <a class="btn-secondary" href="/admin/suppliers/{{ supplier.id }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
