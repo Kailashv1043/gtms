@@ -1,0 +1,10 @@
+﻿impeccable.cmd : impeccable detect: could not read linked stylesheet {{ url_for('static', path='app.css') }} (resolved 
+to D:\Project K\src\gtms\web\templates\{{ url_for('static', path='app.css') }}); color and custom-property rules will 
+be incomplete
+At line:1 char:956
++ ... -$n.png" }; & "C:\Users\kaila\.claude\skills\impeccable\scripts\impec ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (impeccable dete...l be incomplete:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[]

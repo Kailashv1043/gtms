@@ -7,40 +7,59 @@ class Section:
     label: str
     week: int  # blueprint §8 roadmap week in which the screen is built
     summary: str
+    group: str  # "work", "records", "later" or "settings": the rail's grouping
+    built: bool = True
 
     @property
     def path(self) -> str:
         return "/admin" if self.slug == "dashboard" else f"/admin/{self.slug}"
 
 
-# Blueprint §7, in sidebar order.
+# Rail order: the daily work first, the records it draws on, then modules that
+# arrive in later roadmap weeks (shown dimmed), and settings last.
 SECTIONS = [
-    Section("dashboard", "Overview", 7, "Deadlines, risk flags and the action queue."),
-    Section("enquiries", "Enquiries", 3, "RFQ pipeline, follow-ups and imported website requests."),
     Section(
-        "buyers", "Buyers", 3, "Buyer companies, contacts and their enquiry and order history."
+        "dashboard", "Overview", 7, "Balance, follow-ups due and quotes awaiting an answer.", "work"
     ),
-    Section("suppliers", "Suppliers", 3, "Supplier profiles, offers and side-by-side comparisons."),
-    Section("products", "Products", 3, "Catalogue, specifications, images and supplier links."),
+    Section("enquiries", "Enquiries", 3, "Quote requests, follow-ups and sourcing.", "work"),
+    Section("quotations", "Quotations", 4, "Costing, margin, revisions and the buyer PDF.", "work"),
     Section(
-        "quotations", "Quotations", 4, "Costing sheet, margin preview, revisions and buyer PDF."
+        "sales-orders", "Sales orders", 4, "Accepted quotations and their agreed lines.", "work"
     ),
-    Section(
-        "sales-orders", "Sales orders", 4, "Accepted terms, line items and fulfillment timeline."
-    ),
+    Section("buyers", "Buyers", 3, "Buyer companies, contacts and history.", "records"),
+    Section("suppliers", "Suppliers", 3, "Suppliers, their product terms and offers.", "records"),
+    Section("products", "Products", 3, "Catalogue, specifications and supplier links.", "records"),
     Section(
         "procurement",
         "Procurement",
         5,
         "Supplier purchase orders, confirmations and quality checks.",
+        "later",
+        built=False,
     ),
     Section(
-        "shipments", "Shipments", 6, "Dispatches and export shipments with shipped quantities."
+        "finance", "Finance", 5, "Receivables, payables, expenses, cash and profit.", "later", False
     ),
-    Section("finance", "Finance", 5, "Receivables, payables, expenses, cash and profit."),
-    Section("documents", "Documents", 6, "Private files linked to the records they belong to."),
-    Section("reports", "Reports", 7, "Profitability, conversion, countries, categories and aging."),
-    Section("settings", "Settings", 1, "Company profile and reference data."),
+    Section(
+        "shipments",
+        "Shipments",
+        6,
+        "Dispatches and export shipments with shipped quantities.",
+        "later",
+        False,
+    ),
+    Section("documents", "Documents", 6, "Private files linked to their records.", "later", False),
+    Section(
+        "reports",
+        "Reports",
+        7,
+        "Profitability, conversion, countries, categories and aging.",
+        "later",
+        False,
+    ),
+    Section("settings", "Settings", 1, "Company profile and reference data.", "settings"),
 ]
+
+GROUPS = [("work", None), ("records", "Records"), ("later", "Coming later")]
 
 BY_SLUG = {s.slug: s for s in SECTIONS}

@@ -1,0 +1,372 @@
+{
+    "title":  "Choose the visual world for GTMS",
+    "question":  "The roll assigned NID Modernist Wayfinding. Keep it, take an alternate, or re-roll.",
+    "options":  [
+                    {
+                        "id":  "assigned",
+                        "label":  "NID Modernist Wayfinding",
+                        "kicker":  "THE ROLL",
+                        "lineage":  "1970s Indian modernist information design (NID, railway and public signage)",
+                        "thesis":  "Every record sits on one visible route, enquiry to offers to quote to order, read like stations on a line.",
+                        "palette":  [
+                                        "#1B2A5C",
+                                        "#E8A317",
+                                        "#D9412B",
+                                        "#2F7D4A",
+                                        "#F4F4EF",
+                                        "#1C1F24"
+                                    ],
+                        "materials":  [
+                                          "flat colour planes",
+                                          "geometric pictograms",
+                                          "strict modular grid"
+                                      ],
+                        "viewport":  "Indigo rail of pictogram-coded modules; the enquiry table leads with open follow-ups, each row carrying a small route strip that shows its stage.",
+                        "risk":  "Tips into poster nostalgia if pictograms grow past wayfinding size or colour planes spread beyond the rail and route.",
+                        "raised":  [
+                                       {
+                                           "from":  "challenger-splitflap",
+                                           "raise":  "Columns never move: a status change restyles its row in place on a fixed column grid shared by every list."
+                                       },
+                                       {
+                                           "from":  "challenger-annual",
+                                           "raise":  "One type family carries every size; structure is drawn with hairlines and space, never boxed cards."
+                                       },
+                                       {
+                                           "from":  "challenger-jcard",
+                                           "raise":  "Money and quantities sit right-aligned and tabular, tight to the margin, with a running total footing every long sheet."
+                                       },
+                                       {
+                                           "from":  "challenger-feed",
+                                           "raise":  "On a phone, the follow-up queue shows one record per screen with the next a single swipe away."
+                                       },
+                                       {
+                                           "from":  "challenger-atlas",
+                                           "raise":  "Urgency rides a fixed three-step ramp (quiet, due, overdue) in weight and size, never colour alone."
+                                       }
+                                   ],
+                        "wireframe":  {
+                                          "regions":  [
+                                                          {
+                                                              "h":  10,
+                                                              "label":  "indigo rail + pictograms",
+                                                              "y":  0,
+                                                              "x":  0,
+                                                              "w":  2,
+                                                              "accent":  true
+                                                          },
+                                                          {
+                                                              "label":  "Enquiries + actions",
+                                                              "w":  10,
+                                                              "h":  1,
+                                                              "y":  0,
+                                                              "x":  2
+                                                          },
+                                                          {
+                                                              "label":  "status tabs",
+                                                              "w":  10,
+                                                              "h":  1,
+                                                              "y":  1,
+                                                              "x":  2
+                                                          },
+                                                          {
+                                                              "label":  "enquiry table",
+                                                              "w":  7,
+                                                              "h":  7,
+                                                              "y":  2,
+                                                              "x":  2
+                                                          },
+                                                          {
+                                                              "h":  7,
+                                                              "label":  "route strip (stage)",
+                                                              "y":  2,
+                                                              "x":  9,
+                                                              "w":  3,
+                                                              "accent":  true
+                                                          }
+                                                      ],
+                                          "cols":  12,
+                                          "rows":  10
+                                      }
+                    },
+                    {
+                        "id":  "model-pick",
+                        "label":  "Bahi-Khata Ledger",
+                        "kicker":  "IMPECCABLEâ€™S PICK",
+                        "lineage":  "red cloth-bound Indian merchant account books",
+                        "thesis":  "Money is the spine: every screen reads as a balanced account, red ink for owed or internal, black for settled.",
+                        "palette":  [
+                                        "#A51C24",
+                                        "#F3F2EC",
+                                        "#1E1E1C",
+                                        "#2C5E3F",
+                                        "#C8A24A"
+                                    ],
+                        "materials":  [
+                                          "cloth binding",
+                                          "red and black ink",
+                                          "folded khata pages"
+                                      ],
+                        "viewport":  "Cloth-red rail; each record opens with an owed and settled header pair; quotes and orders read as balanced entries.",
+                        "risk":  "The direction most runs land on for Indian trade; ruled tables can slide into a ledger costume.",
+                        "wireframe":  {
+                                          "regions":  [
+                                                          {
+                                                              "h":  10,
+                                                              "label":  "cloth-red rail",
+                                                              "y":  0,
+                                                              "x":  0,
+                                                              "w":  2,
+                                                              "accent":  true
+                                                          },
+                                                          {
+                                                              "label":  "Enquiries + actions",
+                                                              "w":  10,
+                                                              "h":  1,
+                                                              "y":  0,
+                                                              "x":  2
+                                                          },
+                                                          {
+                                                              "h":  1,
+                                                              "label":  "balance strip",
+                                                              "y":  1,
+                                                              "x":  2,
+                                                              "w":  10,
+                                                              "accent":  true
+                                                          },
+                                                          {
+                                                              "label":  "enquiry table",
+                                                              "w":  10,
+                                                              "h":  7,
+                                                              "y":  2,
+                                                              "x":  2
+                                                          }
+                                                      ],
+                                          "cols":  12,
+                                          "rows":  10
+                                      }
+                    },
+                    {
+                        "id":  "challenger-crouwel",
+                        "label":  "Crouwel Grid Specimen",
+                        "verdict":  "competitive",
+                        "lineage":  "Wim Crouwel gridded type specimens",
+                        "thesis":  "A visible construction grid holds every screen to one cell module; reference numbers become monumental, grid-built type.",
+                        "palette":  [
+                                        "#FBFBFA",
+                                        "#B9C9E8",
+                                        "#121417",
+                                        "#E8A317"
+                                    ],
+                        "materials":  [
+                                          "faint graph-paper grid",
+                                          "grid-constructed numerals"
+                                      ],
+                        "viewport":  "Sidebar and a cell-snapped enquiry table; ENQ and QT numbers set large in grid-built figures on detail pages.",
+                        "case":  "Fuses cleanly and holds clarity, but loses on audience identification against the Indian modernist roll.",
+                        "risk":  "Grid-built numerals cost legibility if they leave the headings.",
+                        "hero":  "https://impeccable.style/worlds/cards/crouwel-grid-specimen-hero.webp",
+                        "board":  "https://impeccable.style/worlds/cards/crouwel-grid-specimen.webp",
+                        "wireframe":  {
+                                          "regions":  [
+                                                          {
+                                                              "label":  "white rail",
+                                                              "w":  2,
+                                                              "h":  10,
+                                                              "y":  0,
+                                                              "x":  0
+                                                          },
+                                                          {
+                                                              "h":  2,
+                                                              "label":  "grid-built count 09",
+                                                              "y":  0,
+                                                              "x":  2,
+                                                              "w":  4,
+                                                              "accent":  true
+                                                          },
+                                                          {
+                                                              "label":  "actions",
+                                                              "w":  4,
+                                                              "h":  1,
+                                                              "y":  0,
+                                                              "x":  8
+                                                          },
+                                                          {
+                                                              "label":  "cell-snapped table",
+                                                              "w":  10,
+                                                              "h":  7,
+                                                              "y":  2,
+                                                              "x":  2
+                                                          }
+                                                      ],
+                                          "cols":  12,
+                                          "rows":  10
+                                      }
+                    },
+                    {
+                        "id":  "challenger-splitflap",
+                        "label":  "Split-Flap Concourse",
+                        "verdict":  "declined",
+                        "lineage":  "rail concourse departure boards",
+                        "thesis":  "The pipeline as a departure board, rows ranked by time.",
+                        "palette":  [
+                                        "#141414",
+                                        "#F2F2F2",
+                                        "#E8A317",
+                                        "#B23A2E"
+                                    ],
+                        "materials":  [
+                                          "matte flap faces",
+                                          "brushed steel frame"
+                                      ],
+                        "viewport":  "Enquiries as board rows with flipping status cells.",
+                        "case":  "Loses both axes: a European station board, and a dark instrument face that fights long costing forms.",
+                        "kept":  "Fixed columns; state restyles a row without breaking the grid.",
+                        "risk":  "Instrument costume on a working screen.",
+                        "hero":  "https://impeccable.style/worlds/cards/signals-instruments-split-flap-concourse-hero.webp"
+                    },
+                    {
+                        "id":  "challenger-annual",
+                        "label":  "Design Annual Plates",
+                        "verdict":  "declined",
+                        "lineage":  "design annual plate sections",
+                        "thesis":  "Records as printed plates with registration marks.",
+                        "palette":  [
+                                        "#F5F4F6",
+                                        "#16181A",
+                                        "#C9C7C4",
+                                        "#DCDDF3"
+                                    ],
+                        "materials":  [
+                                          "uncoated stock",
+                                          "registration hairlines"
+                                      ],
+                        "viewport":  "Plates of records with crosshair corners.",
+                        "case":  "Loses both axes: gallery register for a trading desk.",
+                        "kept":  "One grotesque for every size; hairline structure.",
+                        "risk":  "Reads as a portfolio, not a tool.",
+                        "hero":  "https://impeccable.style/worlds/cards/design-annual-s-plate-section-hero.webp"
+                    },
+                    {
+                        "id":  "challenger-jcard",
+                        "label":  "Cassette J-Card",
+                        "verdict":  "declined",
+                        "lineage":  "hand-lettered mixtape inlays",
+                        "thesis":  "Quotes as tracklists timed to fit a side.",
+                        "palette":  [
+                                        "#FFFFFF",
+                                        "#2A3F9E",
+                                        "#9A9A9A",
+                                        "#C8102E"
+                                    ],
+                        "materials":  [
+                                          "lined inlay stock",
+                                          "ballpoint"
+                                      ],
+                        "viewport":  "A quote as a ruled tracklist with right-aligned times.",
+                        "case":  "Loses both axes: no link to the spice trade, handwriting hurts numbers.",
+                        "kept":  "Right-aligned figures tight to the margin; a total that must not overflow.",
+                        "risk":  "Whimsy on financial screens.",
+                        "hero":  "https://impeccable.style/worlds/cards/vernacular-ephemera-cassette-j-card-hero.webp"
+                    },
+                    {
+                        "id":  "challenger-feed",
+                        "label":  "Vertical Feed",
+                        "verdict":  "declined",
+                        "lineage":  "full-screen vertical video feeds",
+                        "thesis":  "One record owns the screen; the next is a snap away.",
+                        "palette":  [
+                                        "#0E0E10",
+                                        "#FFFFFF",
+                                        "#E8A317"
+                                    ],
+                        "materials":  [
+                                          "full-bleed media",
+                                          "bottom scrim"
+                                      ],
+                        "viewport":  "One enquiry per screen with an action rail.",
+                        "case":  "Loses both axes: no media to fill the frame, and desks need tables.",
+                        "kept":  "On a phone, one record per screen with the next a swipe away.",
+                        "risk":  "Breaks scanning at the desk.",
+                        "hero":  "https://impeccable.style/worlds/cards/pop-culture-shelf-vertical-video-feed-surface-hero.webp"
+                    },
+                    {
+                        "id":  "challenger-atlas",
+                        "label":  "Star Atlas",
+                        "verdict":  "declined",
+                        "lineage":  "celestial star charts",
+                        "thesis":  "Buyers and suppliers plotted by magnitude.",
+                        "palette":  [
+                                        "#0F1B3D",
+                                        "#F2F0E8",
+                                        "#E0A030",
+                                        "#C0392B"
+                                    ],
+                        "materials":  [
+                                          "navy chart ground",
+                                          "magnitude dots"
+                                      ],
+                        "viewport":  "A chart of buyers sized by value.",
+                        "case":  "Loses both axes: abstract plotting with too little data to plot.",
+                        "kept":  "Importance on a fixed magnitude ramp rather than colour.",
+                        "risk":  "Decoration over task.",
+                        "hero":  "https://impeccable.style/worlds/cards/notation-diagram-systems-star-atlas-hero.webp"
+                    }
+                ],
+    "reroll":  {
+                   "registers":  [
+                                     "safer",
+                                     "bolder"
+                                 ]
+               },
+    "buildPath":  {
+                      "toggle":  false,
+                      "value":  "code"
+                  },
+    "canon":  true,
+    "canonCard":  {
+                      "label":  "The category standard",
+                      "thesis":  "A clean B2B operations admin, executed impeccably.",
+                      "palette":  [
+                                      "#FFFFFF",
+                                      "#111827",
+                                      "#6B7280",
+                                      "#2563EB"
+                                  ],
+                      "materials":  [
+                                        "neutral surfaces",
+                                        "1px borders"
+                                    ],
+                      "viewport":  "Left sidebar, filterable data table, detail pane on the right.",
+                      "risk":  "Indistinguishable from every other admin by design.",
+                      "wireframe":  {
+                                        "regions":  [
+                                                        {
+                                                            "label":  "sidebar",
+                                                            "w":  2,
+                                                            "h":  10,
+                                                            "y":  0,
+                                                            "x":  0
+                                                        },
+                                                        {
+                                                            "label":  "table + filters",
+                                                            "w":  7,
+                                                            "h":  10,
+                                                            "y":  0,
+                                                            "x":  2
+                                                        },
+                                                        {
+                                                            "h":  10,
+                                                            "label":  "detail pane",
+                                                            "y":  0,
+                                                            "x":  9,
+                                                            "w":  3,
+                                                            "accent":  true
+                                                        }
+                                                    ],
+                                        "cols":  12,
+                                        "rows":  10
+                                    }
+                  },
+    "steer":  true
+}

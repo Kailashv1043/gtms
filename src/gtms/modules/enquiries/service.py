@@ -54,7 +54,9 @@ def is_open(enquiry: Enquiry) -> bool:
     return enquiry.status in OPEN_STATUSES
 
 
-def search_enquiries(q: str | None, status: str | None, archived: bool):
+def search_enquiries(
+    q: str | None, status: str | None, archived: bool, overdue_on: date | None = None
+):
     stmt = (
         select(Enquiry)
         .join(Buyer, Buyer.id == Enquiry.buyer_id)
@@ -72,6 +74,9 @@ def search_enquiries(q: str | None, status: str | None, archived: bool):
                 Buyer.company_name.ilike(like),
             )
         )
+    if overdue_on is not None:
+        # Open enquiries whose next follow-up date has passed.
+        stmt = stmt.where(Enquiry.status.in_(OPEN_STATUSES), Enquiry.follow_up_on < overdue_on)
     if status == "open":
         stmt = stmt.where(Enquiry.status.in_(OPEN_STATUSES))
     elif status:

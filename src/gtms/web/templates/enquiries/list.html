@@ -8,40 +8,62 @@
 <a class="btn-primary" href="/admin/enquiries/new">New enquiry</a>
 {% endblock %}
 {% block content %}
-<nav class="mt-6 flex flex-wrap gap-2 text-sm" aria-label="Filter by status">
-  {% set base = "/admin/enquiries" %}
-  <a class="rounded-full border px-3 py-1 {% if not current_status %}border-ink bg-ink text-white{% else %}border-line bg-white{% endif %}" href="{{ base }}">All</a>
-  <a class="rounded-full border px-3 py-1 {% if current_status == 'open' %}border-ink bg-ink text-white{% else %}border-line bg-white{% endif %}" href="{{ base }}?status=open">Open <span class="opacity-75">{{ open_count }}</span></a>
-  {% for s in statuses %}
-  <a class="rounded-full border px-3 py-1 {% if current_status == s.value %}border-ink bg-ink text-white{% else %}border-line bg-white{% endif %}" href="{{ base }}?status={{ s.value }}">{{ s.value|label }} <span class="opacity-75">{{ counts.get(s.value, 0) }}</span></a>
-  {% endfor %}
-</nav>
+{{ ui.balance([
+  {"label": "Open", "figure": open_count, "ink": "black", "href": "/admin/enquiries?status=open", "current": current_status == "open" and not overdue_filter},
+  {"label": "Not yet reviewed", "figure": counts.get("new", 0), "ink": "red" if counts.get("new", 0) else "black", "href": "/admin/enquiries?status=new", "current": current_status == "new"},
+  {"label": "Follow-ups overdue", "figure": overdue_count, "ink": "red" if overdue_count else "black", "href": "/admin/enquiries?followup=overdue", "current": overdue_filter},
+  {"label": "Converted", "figure": counts.get("converted", 0), "ink": "black", "href": "/admin/enquiries?status=converted", "current": current_status == "converted"},
+]) }}
 
-<div class="mt-4">{{ ui.search("Search number, website reference or buyer") }}</div>
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <nav class="flex flex-wrap gap-1.5 text-sm" aria-label="Filter by status">
+    {% set chip = "inline-flex min-h-8 items-center gap-1.5 rounded-[var(--radius-control)] border px-2.5 no-underline transition-colors duration-100" %}
+    <a class="{{ chip }} {% if not current_status and not overdue_filter %}border-ink bg-ink text-white{% else %}border-rule bg-white text-ink hover:border-ink-2{% endif %}" href="/admin/enquiries">All</a>
+    {% for s in statuses %}
+    <a class="{{ chip }} {% if current_status == s.value %}border-ink bg-ink text-white{% else %}border-rule bg-white text-ink hover:border-ink-2{% endif %}" href="/admin/enquiries?status={{ s.value }}">{{ s.value|label }} <span class="tabular-nums opacity-70">{{ counts.get(s.value, 0) }}</span></a>
+    {% endfor %}
+  </nav>
+</div>
+<div class="mt-3">{{ ui.search("Search number, website reference or buyer") }}</div>
+
+{% if overdue_filter %}
+<p class="mt-4 text-sm text-red-ink">Showing open enquiries whose follow-up date has passed. <a class="link" href="/admin/enquiries">Show all</a></p>
+{% endif %}
 
 {% if page.items %}
 <div class="card mt-4 overflow-x-auto">
   <table class="table">
-    <thead><tr><th>Number</th><th>Buyer</th><th>Received</th><th>Source</th><th>Follow-up</th><th>Status</th></tr></thead>
+    <thead><tr><th>Number</th><th>Buyer</th><th class="hidden md:table-cell">Received</th><th class="hidden md:table-cell">Source</th><th class="hidden sm:table-cell">Next follow-up</th><th class="hidden sm:table-cell">Stage</th></tr></thead>
     <tbody>
     {% for e in page.items %}{% set b = buyers.get(e.buyer_id) %}
+      {% set late = e.follow_up_on and e.follow_up_on < today and e.status not in ("converted", "lost") %}
+      {% set due_class = "font-bold text-red-ink" if late else ("font-semibold text-due" if e.follow_up_on == today else "text-ink-2") %}
       <tr>
-        <td class="whitespace-nowrap"><a class="link" href="/admin/enquiries/{{ e.id }}">{{ e.enquiry_number }}</a></td>
-        <td>{% if b %}<a class="link" href="/admin/buyers/{{ b.id }}">{{ b.company_name }}</a> <span class="text-slate">· {{ b.country }}</span>{% endif %}</td>
-        <td class="whitespace-nowrap">{{ e.received_at|date }}</td>
-        <td>{{ e.source|label }}</td>
-        <td class="whitespace-nowrap {% if e.follow_up_on and e.follow_up_on < today %}font-semibold text-danger{% endif %}">{{ e.follow_up_on|date or "—" }}{% if e.follow_up_on and e.follow_up_on < today %} (overdue){% endif %}</td>
-        <td>{{ ui.badge(e.status) }}</td>
+        <td class="whitespace-nowrap">
+          <a class="link font-semibold" href="/admin/enquiries/{{ e.id }}">{{ e.enquiry_number }}</a>
+          {# Phone: stage and the follow-up reason ride under the number. #}
+          <span class="mt-1.5 flex flex-col items-start gap-1 sm:hidden">
+            {{ ui.badge(e.status) }}
+            {% if e.follow_up_on %}<span class="text-xs tabular-nums {{ due_class }}">Follow up {{ e.follow_up_on.strftime("%d %b") }}{% if late %}, overdue{% elif e.follow_up_on == today %}, today{% endif %}</span>{% endif %}
+          </span>
+        </td>
+        <td>{% if b %}<a class="link" href="/admin/buyers/{{ b.id }}">{{ b.company_name }}</a><span class="block text-xs text-ink-2">{{ b.country }}</span>{% endif %}</td>
+        <td class="hidden whitespace-nowrap tabular-nums md:table-cell">{{ e.received_at|date }}</td>
+        <td class="hidden md:table-cell">{{ e.source|label }}</td>
+        <td class="hidden whitespace-nowrap tabular-nums sm:table-cell {{ due_class }}">
+          {{ e.follow_up_on|date or "None set" }}{% if late %}<span class="block text-xs font-semibold">overdue</span>{% elif e.follow_up_on == today %}<span class="block text-xs">today</span>{% endif %}
+        </td>
+        <td class="hidden sm:table-cell">{{ ui.badge(e.status) }}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
 </div>
 {{ ui.pagination(page) }}
-{% elif request.query_params.get('q') or current_status %}
-<div class="mt-4">{{ ui.empty("No enquiries match.") }}</div>
+{% elif request.query_params.get('q') or current_status or overdue_filter %}
+<div class="mt-4">{{ ui.empty("No enquiries match this view.") }}</div>
 {% else %}
-<div class="mt-4">{{ ui.empty("No enquiries yet. Record one, or import quote requests from the website.", "/admin/enquiries/new", "New enquiry") }}</div>
+<div class="mt-4">{{ ui.empty("No enquiries yet. Record one, or bring in quote requests from the website.", "/admin/enquiries/new", "New enquiry") }}</div>
 {% endif %}
-<p class="mt-4 text-sm">{% if archived %}<a class="link" href="/admin/enquiries">Show current enquiries</a>{% else %}<a class="link" href="/admin/enquiries?archived=1">Show archived enquiries</a>{% endif %}</p>
+<p class="mt-6 text-sm">{% if archived %}<a class="link" href="/admin/enquiries">Show current enquiries</a>{% else %}<a class="link" href="/admin/enquiries?archived=1">Show archived enquiries</a>{% endif %}</p>
 {% endblock %}

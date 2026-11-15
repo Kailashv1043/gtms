@@ -4,7 +4,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import ValidationError
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from gtms.auth.deps import require_owner, verify_csrf
@@ -58,6 +58,13 @@ def quotation_list(
         status = None
     result = paginate(db, service.search_quotations(q, status, archived), page)
     buyer_ids = [x.buyer_id for x in result.items]
+    balance = {
+        key: db.scalar(
+            select(func.count()).select_from(service.search_quotations(None, key, False).subquery())
+        )
+        or 0
+        for key in ("draft", "sent", "expired", "accepted")
+    }
     return render(
         request,
         "quotations/list.html",
@@ -67,6 +74,7 @@ def quotation_list(
         buyers={b.id: b for b in db.scalars(select(Buyer).where(Buyer.id.in_(buyer_ids)))},
         status_filters=STATUS_FILTERS,
         current_status=status,
+        balance=balance,
         archived=archived,
         label=service.label,
         display_status=service.display_status,

@@ -10,7 +10,7 @@
     <h2 class="text-lg font-semibold">Buyer</h2>
     {{ ui.select("buyer_id", "Existing buyer", buyer_options, values, errors, blank="New buyer (enter below)") }}
     <details class="rounded-md border border-line p-4" {% if not values.get('buyer_id') %}open{% endif %}>
-      <summary class="cursor-pointer text-sm font-semibold">New buyer</summary>
+      <summary class="disclosure cursor-pointer text-sm font-semibold">New buyer</summary>
       <div class="mt-3 grid gap-3 sm:grid-cols-3">
         {{ ui.input("new_buyer_company", "Company name", values, errors) }}
         {{ ui.input("new_buyer_country", "Country", values, errors) }}

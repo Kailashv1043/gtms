@@ -1,0 +1,23 @@
+﻿Desktop web app screen, 1536x1024, rendered edge to edge as the page itself (no browser window, no device frame, no desk). A real, buildable product screen made only of standard web controls: sidebar navigation, buttons, tabs, a search input, a data table with sortable column headers. Crisp UI text at real reading size (body near 14-16px). No poster, no photograph.
+
+Product: GTMS, the private back office of Laxman & Co, an Indian spice supplier. Screen: the Enquiries workspace.
+
+Regions, in order:
+1. Left navigation rail, full height: wordmark "Laxman & Co" with small "Back office" under it; nav items Overview, Enquiries (selected), Buyers, Suppliers, Products, Quotations, Sales orders, then a quieter group Procurement, Shipments, Finance, Documents, Reports, then Settings; signed-in user "Kailash" at the bottom.
+2. Page header in the main area: title "Enquiries", a secondary button "Import from website" and a primary button "New enquiry" on the right.
+3. Status filter tabs with counts: All 14, Open 9, New 2, Under review 1, Supplier sourcing 3, Quotation sent 2, Negotiation 1, Converted 4, Lost 1; plus a search field "Search number, website reference or buyer".
+4. The main data table (the focal work area), columns: Number, Buyer, Requested, Received, Source, Next follow-up, Stage. Rows (demonstration data):
+   ENQ-2627-0014 | Malabar Spice Exports, Kochi | Turmeric 5 MT, Coriander 2 MT | 15 Nov | Website | 14 Nov, overdue | Supplier sourcing
+   ENQ-2627-0013 | Coastal Agro Traders, Mangaluru | Fenugreek 3 MT | 13 Nov | Email | 19 Nov | Quotation sent
+   ENQ-2627-0012 | Deccan Masala Packers, Hyderabad | Turmeric 10 MT | 11 Nov | WhatsApp | 17 Nov, due today | Negotiation
+   ENQ-2627-0011 | Rao Brothers Exim, Chennai | Coriander 1 MT | 10 Nov | Phone | none | New
+   ENQ-2627-0010 | Saurashtra Overseas, Rajkot | Turmeric 8 MT | 6 Nov | Referral | none | Converted
+   ENQ-2627-0009 | Konkan Foods, Ratnagiri | Fenugreek 500 kg | 4 Nov | Email | none | Lost
+   The overdue follow-up on row 1 is the one state worth seeing and must read as urgent.
+5. A small muted footnote under the table: "Demo data".
+Visual world: 1970s Indian modernist information design, the National Institute of Design and Indian railway public signage tradition. It lends only type, palette, density and one signature move; the layout and controls stay a standard web app.
+Palette committed at shell scale: the navigation rail is a solid flat plane of deep indigo #1B2A5C with off-white text; page ground off-white #F4F4EF; text graphite #1C1F24; turmeric saffron #E8A317 as the primary button and the selected nav marker; vermilion #D9412B only for overdue; leaf green #2F7D4A for converted.
+Type: one clean modernist grotesque sans for everything, tight negative tracking on the title, tabular figures in the table, right-aligned dates.
+Each module in the nav has a small flat geometric pictogram (circle, square, triangle, half-circle) in the NID signage manner, wayfinding-sized only.
+Signature move: in the Stage column, each row shows a compact route strip, a thin horizontal line with five small stations (Enquiry, Sourcing, Quote, Negotiation, Order) like a railway line diagram; stations reached are filled indigo, the current station is a larger saffron dot with its name, lost rows show the line broken in grey. Structure drawn with hairlines and space, no boxed cards; columns aligned to one fixed grid. Urgency in the follow-up column shown by weight (overdue bold vermilion with "overdue", due today semibold).
+Clean, flat, confident, aligned grid, consistent spacing, best-in-class product polish.

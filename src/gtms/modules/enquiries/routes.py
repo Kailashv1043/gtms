@@ -4,7 +4,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from gtms.auth.deps import require_owner, verify_csrf
@@ -66,6 +66,7 @@ def enquiry_list(
     request: Request,
     q: str | None = None,
     status: str | None = None,
+    followup: str | None = None,
     archived: bool = False,
     page: int = 1,
     user: User = Depends(require_owner),
@@ -73,10 +74,21 @@ def enquiry_list(
 ):
     if status not in {s.value for s in EnquiryStatus} | {"open"}:
         status = None
-    result = paginate(db, service.search_enquiries(q, status, archived), page)
+    today = date.today()
+    overdue = followup == "overdue"
+    result = paginate(
+        db,
+        service.search_enquiries(q, status, archived, overdue_on=today if overdue else None),
+        page,
+    )
     buyer_ids = [e.buyer_id for e in result.items]
     buyers = {b.id: b for b in db.scalars(select(Buyer).where(Buyer.id.in_(buyer_ids)))}
     counts = service.status_counts(db)
+    overdue_count = db.scalar(
+        select(func.count()).select_from(
+            service.search_enquiries(None, None, False, overdue_on=today).subquery()
+        )
+    )
     return render(
         request,
         "enquiries/list.html",
@@ -88,9 +100,11 @@ def enquiry_list(
         open_count=sum(counts.get(s.value, 0) for s in service.OPEN_STATUSES),
         statuses=list(EnquiryStatus),
         current_status=status,
+        overdue_filter=overdue,
+        overdue_count=overdue_count or 0,
         archived=archived,
         import_configured=bool(settings.website_api_url and settings.website_api_key),
-        today=date.today(),
+        today=today,
     )
 
 

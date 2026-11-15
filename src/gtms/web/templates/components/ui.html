@@ -62,21 +62,55 @@
 <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
 {%- endmacro %}
 
+{# Ink tags. Red ink: open, owed or waiting on someone. Green ink: settled.
+   Plain ink: a neutral fact. Muted: closed without money (lost, superseded). #}
 {% macro badge(value) -%}
-  {% set tone = {
-    "new": "bg-turmeric/20 text-ink", "under_review": "bg-ink/10 text-ink", "supplier_sourcing": "bg-ink/10 text-ink",
-    "quotation_sent": "bg-ink/10 text-ink", "negotiation": "bg-ink/10 text-ink", "converted": "bg-seed/15 text-seed",
-    "lost": "bg-slate/15 text-slate", "active": "bg-seed/15 text-seed", "prospect": "bg-turmeric/20 text-ink",
-    "on_hold": "bg-slate/15 text-slate", "inactive": "bg-slate/15 text-slate", "received": "bg-ink/10 text-ink",
-    "accepted": "bg-seed/15 text-seed", "rejected": "bg-slate/15 text-slate", "expired": "bg-slate/15 text-slate",
-    "open": "bg-turmeric/20 text-ink", "done": "bg-seed/15 text-seed", "cancelled": "bg-slate/15 text-slate",
-  }.get(value, "bg-slate/15 text-slate") %}
-  <span class="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold {{ tone }}">{{ value|label }}</span>
+  {% set red = ["new", "under_review", "supplier_sourcing", "quotation_sent", "negotiation", "open", "sent", "unpaid", "partially_paid"] %}
+  {% set green = ["converted", "active", "accepted", "done", "paid", "delivered", "shipped", "preferred", "primary"] %}
+  {% set muted = ["lost", "inactive", "rejected", "expired", "cancelled", "superseded", "archived", "discarded", "on_hold"] %}
+  {% set tone = "tag-red" if value in red else ("tag-green" if value in green else ("tag-muted" if value in muted else "tag-ink")) %}
+  <span class="tag {{ tone }}">{{ value|label }}</span>
+{%- endmacro %}
+
+{# The balance line. items: list of dicts with label, figure, ink ("red"|"black"),
+   href (optional) and current (optional). #}
+{% macro balance(items) -%}
+<div class="balance mb-6" role="list" aria-label="Balance">
+  {% for item in items %}
+  <a role="listitem" href="{{ item.href or '#' }}" class="balance-item"{% if item.current %} aria-current="true"{% endif %}>
+    <span class="balance-label">{{ item.label }}</span>
+    <span class="balance-figure {{ 'text-red-ink' if item.ink == 'red' else 'text-ink' }}">{{ item.figure }}</span>
+  </a>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro nav_groups(sections, current) -%}
+  {% set titles = {"records": "Records", "later": "Coming later"} %}
+  {% for group in ["work", "records", "later", "settings"] %}
+    {% set items = sections | selectattr("group", "equalto", group) | list %}
+    {% if items %}
+    <div class="{{ 'mt-5' if not loop.first else '' }}">
+      {% if titles.get(group) %}<p class="mb-1 px-3 text-xs font-medium text-white/60">{{ titles[group] }}</p>{% endif %}
+      <ul class="space-y-0.5">
+        {% for s in items %}{% set on = s.slug == current.slug %}
+        <li>
+          <a href="{{ s.path }}" {% if on %}aria-current="page"{% endif %}
+             class="flex min-h-9 items-center justify-between rounded-[var(--radius-control)] px-3 text-sm no-underline transition-colors duration-100 {% if on %}bg-white font-semibold text-rail{% elif s.built %}text-white/90 hover:bg-white/10 hover:text-white{% else %}text-white/60 hover:bg-white/5 hover:text-white/85{% endif %}">
+            <span>{{ s.label }}</span>
+            {% if not s.built %}<span class="text-xs {{ 'text-rail/80' if on else 'text-white/70' }}">wk {{ s.week }}</span>{% endif %}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  {% endfor %}
 {%- endmacro %}
 
 {% macro empty(message, url=None, action=None) -%}
-<div class="card p-8 text-center">
-  <p class="text-slate">{{ message }}</p>
+<div class="rounded-[var(--radius-panel)] border border-dashed border-rule px-6 py-10 text-center">
+  <p class="mx-auto max-w-prose text-ink-2">{{ message }}</p>
   {% if url %}<a href="{{ url }}" class="btn-primary mt-4">{{ action }}</a>{% endif %}
 </div>
 {%- endmacro %}

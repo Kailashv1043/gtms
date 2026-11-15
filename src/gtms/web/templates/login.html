@@ -1,29 +1,37 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
 {% block body %}
-<main class="flex min-h-screen items-center justify-center px-4 py-12">
-  <div class="w-full max-w-sm">
-    <p class="text-sm font-semibold text-slate">Laxman &amp; Co</p>
-    <h1 class="mt-1 text-2xl font-semibold">Sign in to GTMS</h1>
-    <p class="mt-2 text-sm text-slate">Owner access only.</p>
-
-    {% if error %}
-    <div role="alert" class="mt-6 rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{{ error }}</div>
-    {% endif %}
-
-    <form method="post" action="/login" class="mt-6 space-y-4">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
-      <input type="hidden" name="next" value="{{ next }}">
-      <div>
-        <label class="field-label" for="email">Email</label>
-        <input class="field-input" id="email" name="email" type="email" autocomplete="username" required autofocus value="{{ email or '' }}">
-      </div>
-      <div>
-        <label class="field-label" for="password">Password</label>
-        <input class="field-input" id="password" name="password" type="password" autocomplete="current-password" required>
-      </div>
-      <button type="submit" class="btn-primary w-full">Sign in</button>
-    </form>
+<div class="grid min-h-[100dvh] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+  <div class="flex flex-col justify-between border-b-2 border-thread/70 bg-rail px-6 py-6 text-white lg:border-r-2 lg:border-b-0 lg:px-12 lg:py-12">
+    <div>
+      <p class="text-lg font-semibold tracking-[-0.02em]">Laxman &amp; Co</p>
+      <p class="text-sm text-white/75">Back office</p>
+    </div>
+    <p class="mt-10 hidden max-w-sm text-2xl leading-snug font-semibold tracking-[-0.02em] lg:block">Enquiries, supplier offers, quotations and orders, kept in one book.</p>
   </div>
-</main>
+  <main class="flex items-center justify-center px-4 py-12">
+    <div class="w-full max-w-sm">
+      <h1>Sign in</h1>
+      <p class="mt-2 text-sm text-ink-2">For the owner and authorised staff of Laxman &amp; Co.</p>
+
+      {% if error %}
+      <div role="alert" class="mt-6 rounded-[var(--radius-control)] border border-red-ink/30 bg-red-ink/5 px-3 py-2.5 text-sm text-red-ink">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="/login" class="mt-6 space-y-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div>
+          <label class="field-label" for="email">Email</label>
+          <input class="field-input" id="email" name="email" type="email" autocomplete="username" required autofocus value="{{ email or '' }}">
+        </div>
+        <div>
+          <label class="field-label" for="password">Password</label>
+          <input class="field-input" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn-primary w-full">Sign in</button>
+      </form>
+    </div>
+  </main>
+</div>
 {% endblock %}

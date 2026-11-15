@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-15T00:00:00Z",
+  "title": "Design System: GTMS back office (Laxman & Co)",
+  "extensions": {
+    "colorMeta": {
+      "rail": { "role": "primary", "displayName": "Ledger Forest", "canonical": "#1f3a2e", "tonalRamp": ["#0d1a14", "#142a20", "#1f3a2e", "#2f5443", "#4a7563", "#7a9e8d", "#b3cbbf", "#e3ede8"] },
+      "rail-deep": { "role": "primary", "displayName": "Deep Forest", "canonical": "#142a20", "tonalRamp": ["#0d1a14", "#142a20", "#1f3a2e", "#2f5443", "#4a7563", "#7a9e8d", "#b3cbbf", "#e3ede8"] },
+      "accent": { "role": "secondary", "displayName": "Mandi Amber", "canonical": "#d98e04", "tonalRamp": ["#3d2801", "#7a5203", "#b97803", "#d98e04", "#f0a72a", "#f6c46a", "#fadda6", "#fdf3d6"] },
+      "accent-deep": { "role": "secondary", "displayName": "Burnt Amber", "canonical": "#b97803", "tonalRamp": ["#3d2801", "#7a5203", "#b97803", "#d98e04", "#f0a72a", "#f6c46a", "#fadda6", "#fdf3d6"] },
+      "thread": { "role": "secondary", "displayName": "Amber Thread", "canonical": "#d98e04", "tonalRamp": ["#3d2801", "#7a5203", "#b97803", "#d98e04", "#f0a72a", "#f6c46a", "#fadda6", "#fdf3d6"] },
+      "red-ink": { "role": "tertiary", "displayName": "Red Ink", "canonical": "#b42318", "tonalRamp": ["#3a0b07", "#6e150e", "#b42318", "#d4473b", "#e8796f", "#f2a9a2", "#f8d4d0", "#fcefed"] },
+      "green-ink": { "role": "tertiary", "displayName": "Green Ink", "canonical": "#2f7d4a", "tonalRamp": ["#0e2716", "#1b4a2b", "#2f7d4a", "#469a63", "#6fb887", "#a0d2af", "#cfe8d6", "#eef7f1"] },
+      "due": { "role": "tertiary", "displayName": "Due Brown", "canonical": "#7a5203", "tonalRamp": ["#3d2801", "#7a5203", "#b97803", "#d98e04", "#f0a72a", "#f6c46a", "#fadda6", "#fdf3d6"] },
+      "ground": { "role": "neutral", "displayName": "Bone Ground", "canonical": "#f4f3ee", "tonalRamp": ["#1b1f1c", "#3a3d38", "#565a55", "#8a8c84", "#c4c6bd", "#dddbd2", "#f4f3ee", "#fbfaf6"] },
+      "panel": { "role": "neutral", "displayName": "Panel Paper", "canonical": "#fbfaf6", "tonalRamp": ["#1b1f1c", "#3a3d38", "#565a55", "#8a8c84", "#c4c6bd", "#dddbd2", "#f4f3ee", "#fbfaf6"] },
+      "surface": { "role": "neutral", "displayName": "White", "canonical": "#ffffff", "tonalRamp": ["#1b1f1c", "#3a3d38", "#565a55", "#8a8c84", "#c4c6bd", "#dddbd2", "#f4f3ee", "#ffffff"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1b1f1c", "tonalRamp": ["#1b1f1c", "#3a3d38", "#565a55", "#8a8c84", "#c4c6bd", "#dddbd2", "#f4f3ee", "#fbfaf6"] },
+      "ink-2": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#565a55", "tonalRamp": ["#1b1f1c", "#3a3d38", "#565a55", "#8a8c84", "#c4c6bd", "#dddbd2", "#f4f3ee", "#fbfaf6"] },
+      "rule": { "role": "neutral", "displayName": "Hairline", "canonical": "#dddbd2", "tonalRamp": ["#1b1f1c", "#3a3d38", "#565a55", "#8a8c84", "#c4c6bd", "#dddbd2", "#f4f3ee", "#fbfaf6"] }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Page title in the sticky header and the sign-in heading. One per page." },
+      "title": { "displayName": "Title", "purpose": "Section headings inside detail and form panels." },
+      "title-sm": { "displayName": "Title Small", "purpose": "Headings of compact work-queue panels on the Overview." },
+      "figure": { "displayName": "Figure", "purpose": "Balance line figures; 1.125rem on phones, 1.25rem from 640px; tabular." },
+      "body": { "displayName": "Body", "purpose": "Base text size; prose capped at max-w-prose." },
+      "body-sm": { "displayName": "Body Small", "purpose": "Table cells, list rows, buttons, field labels and nav items." },
+      "label": { "displayName": "Label", "purpose": "Table headers, ink tags and date sub-lines. Sentence case, no extra tracking." }
+    },
+    "shadows": [
+      { "name": "focus-halo", "value": "0 0 0 3px rgb(31 58 46 / 0.14)", "purpose": "Form fields on focus, with a forest border." },
+      { "name": "current-figure", "value": "inset 0 -3px 0 #d98e04", "purpose": "The balance cell whose filter is currently applied." },
+      { "name": "header-material", "value": "background: rgb(243 242 236 / 0.82); backdrop-filter: blur(14px) saturate(160%)", "purpose": "Sticky page header; solid ground under prefers-reduced-transparency." }
+    ],
+    "motion": [
+      { "name": "ease-settle", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Critically damped easing for flashes and the disclosure chevron." },
+      { "name": "press", "value": "transform: scale(0.98); 100ms", "purpose": "Pointer-down feedback on primary, secondary and danger buttons." },
+      { "name": "settle-in", "value": "180ms opacity 0 to 1, translateY(-4px) to 0", "purpose": "Flash messages arriving." },
+      { "name": "state-change", "value": "100ms background-color, border-color", "purpose": "Hover lifts on rows, balance cells, nav items and chips." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one amber action in a page header or form; dark ink on amber.",
+      "html": "<button class=\"ds-btn-primary\">New enquiry</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: none; border-radius: 6px; background: var(--color-accent, #d98e04); color: var(--color-ink, #1b1f1c); font: 600 14px/20px 'Public Sans', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; cursor: pointer; transition: background-color 100ms, transform 100ms; } .ds-btn-primary:hover { background: var(--color-accent-deep, #b97803); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-rail, #1f3a2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every non-primary action: white, hairline, ink text.",
+      "html": "<button class=\"ds-btn-secondary\">Download PDF</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid var(--color-rule, #dddbd2); border-radius: 6px; background: #fff; color: var(--color-ink, #1b1f1c); font: 600 14px/20px 'Public Sans', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; cursor: pointer; transition: border-color 100ms, transform 100ms; } .ds-btn-secondary:hover { border-color: var(--color-ink-2, #565a55); } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-rail, #1f3a2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive actions: red ink on white with a 40% red border.",
+      "html": "<button class=\"ds-btn-danger\">Archive</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border: 1px solid rgb(180 35 24 / 0.4); border-radius: 6px; background: #fff; color: var(--color-red-ink, #b42318); font: 600 14px/20px 'Public Sans', ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 100ms, transform 100ms; } .ds-btn-danger:hover { background: rgb(180 35 24 / 0.05); } .ds-btn-danger:active { transform: scale(0.98); } .ds-btn-danger:focus-visible { outline: 2px solid var(--color-rail, #1f3a2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "White field with label above; forest border and halo on focus.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-po\">Buyer's PO number <span class=\"ds-field-opt\">(optional)</span></label><input class=\"ds-field-input\" id=\"ds-po\" placeholder=\"PO-1042\"></div>",
+      "css": ".ds-field { font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif; max-width: 320px; } .ds-field-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--color-ink, #1b1f1c); } .ds-field-opt { font-weight: 400; color: var(--color-ink-2, #565a55); } .ds-field-input { display: block; width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--color-rule, #dddbd2); border-radius: 6px; background: #fff; color: var(--color-ink, #1b1f1c); font: inherit; font-size: 16px; transition: border-color 100ms, box-shadow 100ms; } .ds-field-input::placeholder { color: rgb(86 90 85 / 0.7); } .ds-field-input:focus { outline: none; border-color: var(--color-rail, #1f3a2e); box-shadow: 0 0 0 3px rgb(31 58 46 / 0.14); } .ds-field-input[aria-invalid=true] { border-color: var(--color-red-ink, #b42318); }"
+    },
+    {
+      "name": "Ink Tags",
+      "kind": "chip",
+      "refersTo": "tag-red",
+      "description": "Status as coloured ink on a faint tint of the same ink, 4px radius.",
+      "html": "<span class=\"ds-tag ds-tag-red\">Sent</span> <span class=\"ds-tag ds-tag-green\">Accepted</span> <span class=\"ds-tag ds-tag-ink\">Draft</span> <span class=\"ds-tag ds-tag-muted\">Expired</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; font: 600 12px/16px 'Public Sans', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; } .ds-tag-red { background: rgb(180 35 24 / 0.08); color: #b42318; } .ds-tag-green { background: rgb(47 125 74 / 0.10); color: #2f7d4a; } .ds-tag-ink { background: rgb(27 31 28 / 0.06); color: #1b1f1c; } .ds-tag-muted { background: rgb(27 31 28 / 0.05); color: #565a55; }"
+    },
+    {
+      "name": "Balance Line",
+      "kind": "custom",
+      "refersTo": "balance-item",
+      "description": "Signature: linked figures under the page header, black when counted, red when open or late, bounded by an amber double rule.",
+      "html": "<div class=\"ds-balance\" role=\"list\"><a role=\"listitem\" href=\"#\" class=\"ds-balance-item\"><span class=\"ds-balance-label\">Open enquiries</span><span class=\"ds-balance-figure\">2</span></a><a role=\"listitem\" href=\"#\" class=\"ds-balance-item\" aria-current=\"true\"><span class=\"ds-balance-label\">Follow-ups overdue</span><span class=\"ds-balance-figure ds-red\">1</span></a><a role=\"listitem\" href=\"#\" class=\"ds-balance-item\"><span class=\"ds-balance-label\">Quotes awaiting answer</span><span class=\"ds-balance-figure ds-red\">1</span></a></div>",
+      "css": ".ds-balance { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 1px; background: var(--color-rule, #dddbd2); border-top: 3px double rgb(217 142 4 / 0.7); border-bottom: 3px double rgb(217 142 4 / 0.7); font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-balance-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; padding: 12px 16px; background: var(--color-panel, #fbfaf6); color: inherit; text-decoration: none; transition: background-color 100ms; } .ds-balance-item:hover { background: #fff; } .ds-balance-item[aria-current=true] { background: #fff; box-shadow: inset 0 -3px 0 #d98e04; } .ds-balance-item:focus-visible { outline: 2px solid #1f3a2e; outline-offset: 2px; } .ds-balance-label { font-size: 14px; color: #565a55; } .ds-balance-figure { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: #1b1f1c; } .ds-red { color: #b42318; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat paper panel with one hairline and no shadow; rows lift to white.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><h2>Follow-ups due</h2><span>Next 7 days</span></div><a class=\"ds-panel-row\" href=\"#\"><span class=\"ds-late\">13 Nov<small>overdue</small></span><span><b>Coastal Agro Traders</b><br>ENQ-2627-0002, call about moisture spec</span></a></section>",
+      "css": ".ds-panel { max-width: 520px; border: 1px solid #dddbd2; border-radius: 8px; background: #fbfaf6; font: 14px/20px 'Public Sans', ui-sans-serif, system-ui, sans-serif; color: #1b1f1c; } .ds-panel-head { display: flex; align-items: baseline; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #dddbd2; } .ds-panel-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; } .ds-panel-head span { font-size: 12px; color: #565a55; } .ds-panel-row { display: grid; grid-template-columns: 5.5rem 1fr; gap: 16px; padding: 12px 20px; color: #565a55; text-decoration: none; transition: background-color 100ms; } .ds-panel-row b { color: #1b1f1c; font-weight: 600; } .ds-panel-row:hover { background: #fff; } .ds-late { color: #b42318; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-late small { display: block; font-size: 12px; font-weight: 500; }"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Forest rail with an amber thread; current item inverts to white with forest text; unbuilt modules dimmed.",
+      "html": "<nav class=\"ds-rail\"><p class=\"ds-rail-mark\">Laxman &amp; Co<small>Back office</small></p><a class=\"ds-rail-item\" aria-current=\"page\" href=\"#\">Overview</a><a class=\"ds-rail-item\" href=\"#\">Enquiries</a><p class=\"ds-rail-group\">Coming later</p><a class=\"ds-rail-item ds-rail-later\" href=\"#\">Finance<span>wk 5</span></a></nav>",
+      "css": ".ds-rail { width: 240px; padding: 24px 12px; background: #1f3a2e; border-right: 2px solid rgb(217 142 4 / 0.7); font-family: 'Public Sans', ui-sans-serif, system-ui, sans-serif; } .ds-rail-mark { margin: 0 8px 20px; color: #fff; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; } .ds-rail-mark small { display: block; font-size: 12px; font-weight: 400; letter-spacing: 0; color: rgb(255 255 255 / 0.7); } .ds-rail-group { margin: 20px 12px 4px; font-size: 12px; font-weight: 500; color: rgb(255 255 255 / 0.6); } .ds-rail-item { display: flex; align-items: center; justify-content: space-between; min-height: 36px; padding: 0 12px; margin-bottom: 2px; border-radius: 6px; font-size: 14px; color: rgb(255 255 255 / 0.9); text-decoration: none; transition: background-color 100ms; } .ds-rail-item:hover { background: rgb(255 255 255 / 0.1); color: #fff; } .ds-rail-item[aria-current=page] { background: #fff; color: #1f3a2e; font-weight: 600; } .ds-rail-item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .ds-rail-later { color: rgb(255 255 255 / 0.6); } .ds-rail-later span { font-size: 12px; }"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Status filters above lists; the active one inverts to ink.",
+      "html": "<nav class=\"ds-chips\"><a class=\"ds-chip ds-chip-on\" href=\"#\">All</a><a class=\"ds-chip\" href=\"#\">New <span>1</span></a><a class=\"ds-chip\" href=\"#\">Quotation sent <span>2</span></a></nav>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 6px; font: 14px/20px 'Public Sans', ui-sans-serif, system-ui, sans-serif; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 1px solid #dddbd2; border-radius: 6px; background: #fff; color: #1b1f1c; text-decoration: none; transition: border-color 100ms, background-color 100ms; } .ds-chip:hover { border-color: #565a55; } .ds-chip span { opacity: 0.7; font-variant-numeric: tabular-nums; } .ds-chip-on, .ds-chip-on:hover { background: #1b1f1c; border-color: #1b1f1c; color: #fff; } .ds-chip:focus-visible { outline: 2px solid #1f3a2e; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Bahi-Khata",
+    "overview": "The back office is kept like a merchant's account book. Every working screen opens on its balance (a single ruled line of figures) before any rows are read, and the colour of the ink carries meaning: black for settled or counted, red for open, owed, overdue or internal. A forest-green rail binds the book on the left with a thin amber thread down its edge; the pages are bone paper with flat panels and hairline rules.\n\nThe system is light, dense and literal, built for daylight at a desk and glare at a warehouse or mandi on a phone. It is quiet everywhere except where money or attention is needed: amber marks the one primary action on a screen, red ink marks what is open or late, and both stay rare enough to read at a glance. Public Sans is the only face, with tabular figures everywhere so columns of rupees line up.\n\nIt refuses the category default of a grey admin with KPI cards and a single blue accent. Tables are plain web tables with hairlines, not imitation ledger paper; the ledger lives in the balance line, the ink colours and the rail, not in skeuomorphic texture.",
+    "keyCharacteristics": [
+      "Balance line first: a full-width strip of linked figures under every working page header.",
+      "Ink means something: red for open/owed/overdue/internal, green for settled, black for counted.",
+      "Forest rail with an amber thread; amber is the action colour, always with dark ink on it.",
+      "Flat paper panels, one hairline, no shadows.",
+      "One sans family, tabular figures, tracking tightened as size grows."
+    ],
+    "rules": [
+      { "name": "The Red Ink Rule", "body": "Red means needs money or attention, or is internal. Nothing decorative is red, and nothing open or overdue is shown in any other colour.", "section": "colors" },
+      { "name": "The Dark-On-Amber Rule", "body": "Amber always carries dark ink (`ink`), never white. If white text is wanted, the element is on the rail, not on amber.", "section": "colors" },
+      { "name": "The One Amber Action Rule", "body": "Each page header carries at most one amber button; every other action is a white secondary button.", "section": "colors" },
+      { "name": "The Tabular Figures Rule", "body": "Every number on every screen is tabular; amounts right-align in `num` cells and never wrap.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "Headings, labels, table headers and tags are sentence case at normal tracking. The system has no uppercase, letter-spaced label style.", "section": "typography" },
+      { "name": "The Flat Paper Rule", "body": "Panels are flat paper with one hairline. State is shown by lifting to white, never by a shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** open every working list and detail page with the balance line, and make every figure a link to the records it counts.",
+      "**Do** use red ink for anything open, owed, overdue or internal, and green ink only for settled states.",
+      "**Do** put dark ink on amber (6.7:1 at rest, 4.8:1 on hover).",
+      "**Do** keep panels flat: panel paper, one hairline, 8px radius, no shadow.",
+      "**Do** mark every internal cost or margin with the red internal panel or a red \"internal\" tag.",
+      "**Do** render missing facts as `[TBC]` in muted ink, as a normal state.",
+      "**Do** fold hidden table columns into a sub-line under the first cell on phones rather than scrolling sideways.",
+      "**Do** keep every animation to 100 to 180ms and drop it to near zero under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "**Don't** put white text on amber.",
+      "**Don't** use colour for decoration: no red or green outside their meanings, no second accent.",
+      "**Don't** build KPI cards; counts belong on the balance line.",
+      "**Don't** draw status as rounded candy pills; use ink tags at 4px radius.",
+      "**Don't** add drop shadows to panels, buttons or menus.",
+      "**Don't** add uppercase, letter-spaced labels or small labels above headings.",
+      "**Don't** style tables as ruled ledger paper; they stay standard web tables with hairlines."
+    ]
+  }
+}

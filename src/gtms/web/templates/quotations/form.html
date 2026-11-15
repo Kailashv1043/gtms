@@ -36,7 +36,7 @@
       <h2 class="text-lg font-semibold">Lines</h2>
       <p class="text-sm text-slate">Costs in the shaded boxes are internal and never appear on the buyer's PDF.</p>
     </div>
-    <div id="line-rows" class="mt-4 space-y-4">
+    <div id="line-rows" class="sheet-lines mt-5 space-y-6">
       {% for line in lines %}{% set i = loop.index0 %}{% include "quotations/_line.html" %}{% endfor %}
     </div>
     <template id="line-template">{% with line = {}, i = none %}{% include "quotations/_line.html" %}{% endwith %}</template>

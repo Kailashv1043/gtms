@@ -1,7 +1,13 @@
 {% extends "admin/layout.html" %}
 {% import "components/ui.html" as ui with context %}
 {% block content %}
-<div class="mt-6">
+{{ ui.balance([
+  {"label": "Open", "figure": balance.open, "ink": "black", "href": "/admin/sales-orders?fulfillment=open", "current": current_fulfillment == "open"},
+  {"label": "In procurement", "figure": balance.in_procurement, "ink": "black", "href": "/admin/sales-orders?fulfillment=in_procurement", "current": current_fulfillment == "in_procurement"},
+  {"label": "Unpaid", "figure": balance.unpaid, "ink": "red" if balance.unpaid else "black", "href": "/admin/sales-orders?payment=unpaid", "current": current_payment == "unpaid"},
+  {"label": "Delivered", "figure": balance.delivered, "ink": "black", "href": "/admin/sales-orders?fulfillment=delivered", "current": current_fulfillment == "delivered"},
+]) }}
+<div>
   {% set filters %}
   <div>
     <label class="sr-only" for="fulfillment">Fulfillment</label>
@@ -24,16 +30,20 @@
 {% if page.items %}
 <div class="card mt-4 overflow-x-auto">
   <table class="table">
-    <thead><tr><th>Order</th><th>Buyer</th><th>Date</th><th class="num">Total</th><th>Fulfillment</th><th>Payment</th></tr></thead>
+    <thead><tr><th>Order</th><th>Buyer</th><th class="hidden md:table-cell">Date</th><th class="num hidden sm:table-cell">Total</th><th class="hidden sm:table-cell">Fulfillment</th><th class="hidden sm:table-cell">Payment</th></tr></thead>
     <tbody>
     {% for o in page.items %}{% set b = buyers.get(o.buyer_id) %}
       <tr>
-        <td class="whitespace-nowrap"><a class="link" href="/admin/sales-orders/{{ o.id }}">{{ o.order_number }}</a>{% if o.buyer_po_reference %}<br><span class="text-xs text-slate">PO {{ o.buyer_po_reference }}</span>{% endif %}</td>
+        <td class="whitespace-nowrap">
+          <a class="link font-semibold" href="/admin/sales-orders/{{ o.id }}">{{ o.order_number }}</a>{% if o.buyer_po_reference %}<span class="block text-xs text-ink-2">PO {{ o.buyer_po_reference }}</span>{% endif %}
+          <span class="mt-1 block text-sm font-semibold tabular-nums sm:hidden">{{ o.total|money(o.currency) }}</span>
+          <span class="mt-1.5 flex flex-wrap gap-1 sm:hidden">{{ ui.badge(o.fulfillment_status) }} {{ ui.badge(o.payment_status) }}</span>
+        </td>
         <td>{{ b.company_name if b else "" }}</td>
-        <td class="whitespace-nowrap">{{ o.order_date|date }}</td>
-        <td class="num">{{ o.total|money(o.currency) }}</td>
-        <td>{{ ui.badge(o.fulfillment_status) }}</td>
-        <td>{{ ui.badge(o.payment_status) }}</td>
+        <td class="hidden whitespace-nowrap md:table-cell">{{ o.order_date|date }}</td>
+        <td class="num hidden sm:table-cell">{{ o.total|money(o.currency) }}</td>
+        <td class="hidden sm:table-cell">{{ ui.badge(o.fulfillment_status) }}</td>
+        <td class="hidden sm:table-cell">{{ ui.badge(o.payment_status) }}</td>
       </tr>
     {% endfor %}
     </tbody>

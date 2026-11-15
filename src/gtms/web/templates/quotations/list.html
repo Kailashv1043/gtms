@@ -2,10 +2,17 @@
 {% import "components/ui.html" as ui with context %}
 {% block actions %}<a class="btn-primary" href="/admin/quotations/new">New quotation</a>{% endblock %}
 {% block content %}
-<nav class="mt-6 flex flex-wrap gap-2 text-sm" aria-label="Filter by status">
-  <a class="rounded-full border px-3 py-1 {% if not current_status %}border-ink bg-ink text-white{% else %}border-line bg-white{% endif %}" href="/admin/quotations">All</a>
+{{ ui.balance([
+  {"label": "Drafts", "figure": balance.draft, "ink": "black", "href": "/admin/quotations?status=draft", "current": current_status == "draft"},
+  {"label": "Awaiting answer", "figure": balance.sent, "ink": "red" if balance.sent else "black", "href": "/admin/quotations?status=sent", "current": current_status == "sent"},
+  {"label": "Expired unanswered", "figure": balance.expired, "ink": "red" if balance.expired else "black", "href": "/admin/quotations?status=expired", "current": current_status == "expired"},
+  {"label": "Accepted", "figure": balance.accepted, "ink": "black", "href": "/admin/quotations?status=accepted", "current": current_status == "accepted"},
+]) }}
+<nav class="flex flex-wrap gap-1.5 text-sm" aria-label="Filter by status">
+  {% set chip = "inline-flex min-h-8 items-center rounded-[var(--radius-control)] border px-2.5 no-underline transition-colors duration-100" %}
+  <a class="{{ chip }} {% if not current_status %}border-ink bg-ink text-white{% else %}border-rule bg-white text-ink hover:border-ink-2{% endif %}" href="/admin/quotations">All</a>
   {% for s in status_filters %}
-  <a class="rounded-full border px-3 py-1 {% if current_status == s %}border-ink bg-ink text-white{% else %}border-line bg-white{% endif %}" href="/admin/quotations?status={{ s }}">{{ s|label }}</a>
+  <a class="{{ chip }} {% if current_status == s %}border-ink bg-ink text-white{% else %}border-rule bg-white text-ink hover:border-ink-2{% endif %}" href="/admin/quotations?status={{ s }}">{{ s|label }}</a>
   {% endfor %}
 </nav>
 <div class="mt-4">{{ ui.search("Search number or buyer") }}</div>
@@ -13,16 +20,20 @@
 {% if page.items %}
 <div class="card mt-4 overflow-x-auto">
   <table class="table">
-    <thead><tr><th>Quotation</th><th>Buyer</th><th>Issued</th><th>Valid until</th><th class="num">Total</th><th>Status</th></tr></thead>
+    <thead><tr><th>Quotation</th><th>Buyer</th><th class="hidden md:table-cell">Issued</th><th class="hidden sm:table-cell">Valid until</th><th class="num hidden sm:table-cell">Total</th><th class="hidden sm:table-cell">Status</th></tr></thead>
     <tbody>
     {% for q in page.items %}{% set b = buyers.get(q.buyer_id) %}
       <tr>
-        <td class="whitespace-nowrap"><a class="link" href="/admin/quotations/{{ q.id }}">{{ label(q) }}</a></td>
+        <td class="whitespace-nowrap">
+          <a class="link font-semibold" href="/admin/quotations/{{ q.id }}">{{ label(q) }}</a>
+          <span class="mt-1 block text-sm font-semibold tabular-nums sm:hidden">{{ q.total|money(q.currency) }}</span>
+          <span class="mt-1.5 flex flex-col items-start gap-1 sm:hidden">{{ ui.badge(display_status(q)) }}{% if q.valid_until %}<span class="text-xs text-ink-2">Valid until {{ q.valid_until.strftime("%d %b") }}</span>{% endif %}</span>
+        </td>
         <td>{{ b.company_name if b else "" }}</td>
-        <td class="whitespace-nowrap">{{ q.issue_date|date or "—" }}</td>
-        <td class="whitespace-nowrap">{{ q.valid_until|date or "—" }}</td>
-        <td class="num">{{ q.total|money(q.currency) }}</td>
-        <td>{{ ui.badge(display_status(q)) }}</td>
+        <td class="hidden whitespace-nowrap md:table-cell">{{ q.issue_date|date or "—" }}</td>
+        <td class="hidden whitespace-nowrap sm:table-cell">{{ q.valid_until|date or "—" }}</td>
+        <td class="num hidden sm:table-cell">{{ q.total|money(q.currency) }}</td>
+        <td class="hidden sm:table-cell">{{ ui.badge(display_status(q)) }}</td>
       </tr>
     {% endfor %}
     </tbody>

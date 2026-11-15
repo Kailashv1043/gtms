@@ -65,7 +65,7 @@
 
   {% if not supplier.archived_at %}
   <details class="mt-4" {% if link_errors %}open{% endif %}>
-    <summary class="cursor-pointer text-sm font-semibold">Add or update a product</summary>
+    <summary class="disclosure cursor-pointer text-sm font-semibold">Add or update a product</summary>
     {% if product_options %}
     <form method="post" action="/admin/suppliers/{{ supplier.id }}/products" class="mt-3 space-y-3" novalidate>
       {{ ui.csrf() }}

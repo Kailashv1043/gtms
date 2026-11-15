@@ -72,6 +72,10 @@ def _snake(name: str) -> str:
 
 @cache
 def get_engine() -> Engine:
+    # Register every model before any session flushes; otherwise a foreign key to
+    # a module nobody imported yet (e.g. documents) can't be resolved.
+    import gtms.models  # noqa: F401
+
     return create_engine(settings.database_url, pool_pre_ping=True)
 
 

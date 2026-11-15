@@ -1,6 +1,7 @@
 {# One costing-sheet line. `line` holds values; `i` is the row index (or none for the template). #}
-<div class="rounded-lg border border-line p-4" data-row>
+<div class="sheet-line" data-row>
   <input type="hidden" name="line_enquiry_item_id" value="{{ line.enquiry_item_id or '' }}">
+  <h3 class="sheet-line-title mb-3 text-sm font-semibold text-ink-2">Line</h3>
   <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
     <div class="sm:col-span-2 lg:col-span-3">
       <label class="field-label">Description on the quotation</label>

@@ -2,7 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from gtms.auth.deps import require_owner, verify_csrf
@@ -46,6 +46,17 @@ def order_list(
         payment = None
     result = paginate(db, service.search_orders(q, fulfillment, payment, archived), page)
     buyer_ids = [o.buyer_id for o in result.items]
+
+    def count(fulfillment_status=None, payment_status=None):
+        stmt = service.search_orders(None, fulfillment_status, payment_status, False)
+        return db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+
+    balance = {
+        "open": count("open"),
+        "in_procurement": count("in_procurement"),
+        "unpaid": count(payment_status="unpaid"),
+        "delivered": count("delivered"),
+    }
     return render(
         request,
         "orders/list.html",
@@ -58,6 +69,9 @@ def order_list(
         ],
         payment_options=[(s.value, s.value.replace("_", " ").capitalize()) for s in PaymentStatus],
         archived=archived,
+        balance=balance,
+        current_fulfillment=fulfillment,
+        current_payment=payment,
     )
 
 
