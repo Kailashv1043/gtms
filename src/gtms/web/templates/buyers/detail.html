@@ -96,6 +96,35 @@
   {% endif %}
 </section>
 
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <section class="card p-6">
+    <h2 class="text-lg font-semibold">Quotations</h2>
+    {% if quotations %}
+    <ul class="mt-3 divide-y divide-line text-sm">
+      {% for q in quotations %}
+      <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+        <a class="link" href="/admin/quotations/{{ q.id }}">{{ quote_label(q) }}</a>
+        <span class="flex items-center gap-3">{{ q.total|money(q.currency) }} {{ ui.badge(quote_status(q)) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="mt-3 text-sm text-slate">None yet.</p>{% endif %}
+  </section>
+  <section class="card p-6">
+    <h2 class="text-lg font-semibold">Sales orders</h2>
+    {% if orders %}
+    <ul class="mt-3 divide-y divide-line text-sm">
+      {% for o in orders %}
+      <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+        <a class="link" href="/admin/sales-orders/{{ o.id }}">{{ o.order_number }}</a>
+        <span class="flex items-center gap-3">{{ o.total|money(o.currency) }} {{ ui.badge(o.fulfillment_status) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="mt-3 text-sm text-slate">None yet.</p>{% endif %}
+  </section>
+</div>
+
 {% if not buyer.archived_at %}
 <form method="post" action="/admin/buyers/{{ buyer.id }}/archive" class="mt-6" data-confirm="Archive {{ buyer.company_name }}? Their enquiries stay on record.">
   {{ ui.csrf() }}

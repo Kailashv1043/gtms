@@ -1,0 +1,48 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block content %}
+<div class="mt-6">
+  {% set filters %}
+  <div>
+    <label class="sr-only" for="fulfillment">Fulfillment</label>
+    <select class="field-input" id="fulfillment" name="fulfillment">
+      <option value="">Any fulfillment</option>
+      {% for value, text in fulfillment_options %}<option value="{{ value }}" {% if request.query_params.get('fulfillment') == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="sr-only" for="payment">Payment</label>
+    <select class="field-input" id="payment" name="payment">
+      <option value="">Any payment</option>
+      {% for value, text in payment_options %}<option value="{{ value }}" {% if request.query_params.get('payment') == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endset %}
+  {{ ui.search("Search order, buyer PO or buyer", filters) }}
+</div>
+
+{% if page.items %}
+<div class="card mt-4 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Order</th><th>Buyer</th><th>Date</th><th class="num">Total</th><th>Fulfillment</th><th>Payment</th></tr></thead>
+    <tbody>
+    {% for o in page.items %}{% set b = buyers.get(o.buyer_id) %}
+      <tr>
+        <td class="whitespace-nowrap"><a class="link" href="/admin/sales-orders/{{ o.id }}">{{ o.order_number }}</a>{% if o.buyer_po_reference %}<br><span class="text-xs text-slate">PO {{ o.buyer_po_reference }}</span>{% endif %}</td>
+        <td>{{ b.company_name if b else "" }}</td>
+        <td class="whitespace-nowrap">{{ o.order_date|date }}</td>
+        <td class="num">{{ o.total|money(o.currency) }}</td>
+        <td>{{ ui.badge(o.fulfillment_status) }}</td>
+        <td>{{ ui.badge(o.payment_status) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ ui.pagination(page) }}
+{% elif request.query_params.get('q') or request.query_params.get('fulfillment') or request.query_params.get('payment') %}
+<div class="mt-4">{{ ui.empty("No sales orders match.") }}</div>
+{% else %}
+<div class="mt-4">{{ ui.empty("No sales orders yet. They're created when a buyer accepts a sent quotation.", "/admin/quotations?status=sent", "Sent quotations") }}</div>
+{% endif %}
+{% endblock %}

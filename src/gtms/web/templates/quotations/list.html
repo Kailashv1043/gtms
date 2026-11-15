@@ -1,0 +1,38 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block actions %}<a class="btn-primary" href="/admin/quotations/new">New quotation</a>{% endblock %}
+{% block content %}
+<nav class="mt-6 flex flex-wrap gap-2 text-sm" aria-label="Filter by status">
+  <a class="rounded-full border px-3 py-1 {% if not current_status %}border-ink bg-ink text-white{% else %}border-line bg-white{% endif %}" href="/admin/quotations">All</a>
+  {% for s in status_filters %}
+  <a class="rounded-full border px-3 py-1 {% if current_status == s %}border-ink bg-ink text-white{% else %}border-line bg-white{% endif %}" href="/admin/quotations?status={{ s }}">{{ s|label }}</a>
+  {% endfor %}
+</nav>
+<div class="mt-4">{{ ui.search("Search number or buyer") }}</div>
+
+{% if page.items %}
+<div class="card mt-4 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Quotation</th><th>Buyer</th><th>Issued</th><th>Valid until</th><th class="num">Total</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for q in page.items %}{% set b = buyers.get(q.buyer_id) %}
+      <tr>
+        <td class="whitespace-nowrap"><a class="link" href="/admin/quotations/{{ q.id }}">{{ label(q) }}</a></td>
+        <td>{{ b.company_name if b else "" }}</td>
+        <td class="whitespace-nowrap">{{ q.issue_date|date or "—" }}</td>
+        <td class="whitespace-nowrap">{{ q.valid_until|date or "—" }}</td>
+        <td class="num">{{ q.total|money(q.currency) }}</td>
+        <td>{{ ui.badge(display_status(q)) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ ui.pagination(page) }}
+{% elif request.query_params.get('q') or current_status %}
+<div class="mt-4">{{ ui.empty("No quotations match.") }}</div>
+{% else %}
+<div class="mt-4">{{ ui.empty("No quotations yet. The quickest way in is \"Create quotation\" on an enquiry, which brings its items and the cheapest supplier offers with it.", "/admin/enquiries", "Go to enquiries") }}</div>
+{% endif %}
+<p class="mt-4 text-sm">{% if archived %}<a class="link" href="/admin/quotations">Show current quotations</a>{% else %}<a class="link" href="/admin/quotations?archived=1">Show discarded drafts</a>{% endif %}</p>
+{% endblock %}

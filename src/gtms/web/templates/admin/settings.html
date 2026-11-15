@@ -5,8 +5,9 @@
   <dd class="text-sm sm:col-span-2">{% if value %}{{ value }}{% else %}<span class="text-slate">[TBC]</span>{% endif %}</dd>
 </div>
 {% endmacro %}
+{% block actions %}<a class="btn-primary" href="/admin/settings/company">Edit company details</a>{% endblock %}
 {% block content %}
-<p class="mt-2 max-w-prose text-slate">Read-only for now; editing arrives with the next modules. <span class="whitespace-nowrap">[TBC]</span> marks a fact the owners have not supplied or verified yet. Leave compliance numbers blank until the registration is actually held.</p>
+<p class="mt-2 max-w-prose text-slate"><span class="whitespace-nowrap">[TBC]</span> marks a fact the owners have not supplied or verified yet. Leave compliance numbers blank until the registration is actually held.</p>
 
 {% if company %}
 <section class="card mt-6 p-6" aria-labelledby="company">
@@ -37,7 +38,7 @@
 </section>
 {% else %}
 <div class="card mt-6 p-6">
-  <p>No company profile yet. Run <code class="rounded bg-paper px-1">uv run gtms seed</code> to create it.</p>
+  <p>No company profile yet. <a class="link" href="/admin/settings/company">Add company details</a>.</p>
 </div>
 {% endif %}
 

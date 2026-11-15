@@ -5,6 +5,7 @@ from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
+import gtms.models  # noqa: F401  (registers every table, so all foreign keys resolve)
 from gtms.auth import routes as auth_routes
 from gtms.auth.deps import LoginRequired
 from gtms.auth.security import LoginThrottle
@@ -12,6 +13,9 @@ from gtms.config import settings
 from gtms.modules.buyers import routes as buyer_routes
 from gtms.modules.catalogue import routes as catalogue_routes
 from gtms.modules.enquiries import routes as enquiry_routes
+from gtms.modules.orders import routes as order_routes
+from gtms.modules.quotations import routes as quotation_routes
+from gtms.modules.settings import routes as settings_routes
 from gtms.modules.suppliers import routes as supplier_routes
 from gtms.web import admin
 from gtms.web.templating import WEB_DIR
@@ -61,7 +65,15 @@ def create_app() -> FastAPI:
     app.include_router(auth_routes.router)
     # Module routers go before admin.router, whose /admin/{slug} catch-all
     # serves the "planned" page for modules not built yet.
-    for router in (buyer_routes, catalogue_routes, enquiry_routes, supplier_routes):
+    for router in (
+        buyer_routes,
+        catalogue_routes,
+        enquiry_routes,
+        order_routes,
+        quotation_routes,
+        settings_routes,
+        supplier_routes,
+    ):
         app.include_router(router.router)
     app.include_router(admin.router)
     return app

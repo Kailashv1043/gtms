@@ -25,6 +25,22 @@ audit log), the full 40-table schema, and the admin shell.
   `gtms import-rfqs`) pulls new quote requests, matches or creates the buyer, and
   never imports the same request twice.
 
+**Week 4 (quotations and sales orders):**
+
+- **Quotations:** a costing sheet per line (supplier offer, purchase price and
+  rate, per-unit costs for packaging, transport, inspection, freight, insurance,
+  bank charges), with a target margin on the selling price or a price you set.
+  Totals and margins are calculated on the server and stored with the revision.
+- **Revisions:** sending freezes a revision. Changes become a new revision, and
+  the earlier one is marked superseded without being altered.
+- **Buyer PDF:** a download built from the frozen revision. It never contains
+  cost, margin or supplier data, and carries a draft mark until the company
+  details in Settings are complete.
+- **Sales orders:** accepting a sent, unexpired quotation creates exactly one
+  sales order (row lock plus a unique constraint) and marks the enquiry converted.
+- **Settings:** the company profile is editable. Registrations are entered only
+  once actually held.
+
 ## Stack
 
 FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 17, Jinja2 templates and Tailwind CSS

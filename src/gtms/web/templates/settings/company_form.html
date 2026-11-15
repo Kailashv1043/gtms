@@ -1,0 +1,59 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}Company details{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/settings">Settings</a></p>{% endblock %}
+{% block content %}
+<p class="mt-2 max-w-prose text-sm text-slate">These appear on quotations and other documents buyers see. Enter only what is true and registered today; leave the rest blank and it shows as [TBC]. Registration numbers belong here only once they're actually issued.</p>
+<form method="post" action="/admin/settings/company" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf() }}
+  {{ ui.form_errors(errors) }}
+  <section class="card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">Identity</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.input("display_name", "Display name", values, errors, required=True) }}
+      {{ ui.input("legal_name", "Registered legal name", values, errors, hint="Exactly as approved by MCA, e.g. including \"LLP\".") }}
+      {{ ui.input("constitution", "Constitution", values, errors, hint="e.g. LLP, once registered.") }}
+      {{ ui.input("base_currency", "Base currency", values, errors, required=True, attrs='maxlength="3"') }}
+    </div>
+  </section>
+  <section class="card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">Address and contact</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.input("address_line1", "Address line 1", values, errors) }}
+      {{ ui.input("address_line2", "Address line 2", values, errors) }}
+      {{ ui.input("city", "City", values, errors) }}
+      {{ ui.input("state", "State", values, errors) }}
+      {{ ui.input("postal_code", "PIN code", values, errors) }}
+      {{ ui.input("country", "Country", values, errors) }}
+      {{ ui.input("phone", "Phone", values, errors, type="tel", hint="With country code, e.g. +91.") }}
+      {{ ui.input("email", "Email", values, errors, type="email", hint="On the business domain, not a personal address.") }}
+      {{ ui.input("website", "Website", values, errors) }}
+    </div>
+  </section>
+  <section class="card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">Registrations</h2>
+    <p class="text-sm text-slate">Which of these apply depends on how the business operates. Confirm with a CA.</p>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.input("gstin", "GSTIN", values, errors, attrs='maxlength="15"') }}
+      {{ ui.input("iec", "IEC", values, errors, attrs='maxlength="10"') }}
+      {{ ui.input("ad_code", "AD code", values, errors) }}
+      {{ ui.input("udyam_number", "Udyam number", values, errors, hint="e.g. UDYAM-KR-03-0012345") }}
+      {{ ui.input("fssai_licence", "FSSAI licence", values, errors, attrs='maxlength="14"') }}
+    </div>
+  </section>
+  <section class="card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">Bank</h2>
+    <div class="grid gap-4 sm:grid-cols-2">
+      {{ ui.input("bank_name", "Bank", values, errors) }}
+      {{ ui.input("bank_account_name", "Account name", values, errors) }}
+      {{ ui.input("bank_ifsc", "IFSC", values, errors, attrs='maxlength="11"') }}
+      {{ ui.input("bank_swift", "SWIFT/BIC", values, errors, attrs='maxlength="11"') }}
+    </div>
+    {{ ui.textarea("notes", "Notes", values, errors) }}
+  </section>
+  <div class="flex gap-2">
+    <button class="btn-primary" type="submit">Save company details</button>
+    <a class="btn-secondary" href="/admin/settings">Cancel</a>
+  </div>
+</form>
+{% endblock %}

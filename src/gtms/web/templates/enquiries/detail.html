@@ -9,7 +9,10 @@
 </p>
 {% endblock %}
 {% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="/admin/enquiries">Enquiries</a></p>{% endblock %}
-{% block actions %}{% if not enquiry.archived_at %}<a class="btn-secondary" href="/admin/enquiries/{{ enquiry.id }}/edit">Edit details</a>{% endif %}{% endblock %}
+{% block actions %}{% if not enquiry.archived_at %}
+<a class="btn-secondary" href="/admin/enquiries/{{ enquiry.id }}/edit">Edit details</a>
+{% if is_open %}<a class="btn-primary" href="/admin/quotations/new?enquiry={{ enquiry.id }}">Create quotation</a>{% endif %}
+{% endif %}{% endblock %}
 {% block content %}
 <div class="mt-6 grid gap-6 lg:grid-cols-3">
   <section class="card p-6 lg:col-span-2">
@@ -107,6 +110,30 @@
     {{ offers_ui.table(offers) }}
   </div>
   {% endfor %}
+</section>
+
+<section class="card mt-6 p-6" id="quotations">
+  <h2 class="text-lg font-semibold">Quotations</h2>
+  {% if quotations %}
+  <div class="mt-3 overflow-x-auto">
+    <table class="table">
+      <thead><tr><th>Quotation</th><th>Issued</th><th>Valid until</th><th class="num">Total</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for q in quotations %}
+        <tr>
+          <td><a class="link" href="/admin/quotations/{{ q.id }}">{{ quote_label(q) }}</a></td>
+          <td>{{ q.issue_date|date or "—" }}</td>
+          <td>{{ q.valid_until|date or "—" }}</td>
+          <td class="num">{{ q.total|money(q.currency) }}</td>
+          <td>{{ ui.badge(quote_status(q)) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="mt-3 text-sm text-slate">None yet. "Create quotation" brings in these items and the cheapest current INR offers.</p>
+  {% endif %}
 </section>
 
 <section class="card mt-6 p-6" id="follow-ups">

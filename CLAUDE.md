@@ -27,6 +27,13 @@ scope and `README.md` for commands. The public website is a separate project at
   route depends on `verify_csrf`, and a test enforces it.
 - Internal fields (supplier costs, `internal_*`, `unit_cost_base`,
   `cost_breakdown`, `storage_key`) must never appear in anything buyer-facing.
+- `main.py` imports `gtms.models` so every table is registered in the running
+  app; a new module's models must be added to `gtms/models.py` (tests import it
+  too, so a missing import only shows up in the real app).
+- Money calculations live in pure functions (see `quotations/costing.py`):
+  Decimal with ROUND_HALF_UP, recomputed on the server on save, never in JS.
+  Buyer-facing output (the quotation PDF) is built only from buyer-facing
+  fields, and a test checks costs and supplier names never appear in it.
 - Module routers are registered in `main.py` before `web/admin.py`, whose
   `/admin/{slug}` catch-all serves "planned" pages for unbuilt modules. Inside a
   router, put fixed paths (`/compare`, `/new`) before `/{id}` paths.

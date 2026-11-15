@@ -328,3 +328,40 @@ def close_follow_up(
         entity_id=enquiry.id,
         details={"follow_up_id": str(follow_up.id), "status": str(follow_up.status)},
     )
+
+
+# --- Status changes driven by other modules -------------------------------------------
+
+
+def advance_to_quotation_sent(db: Session, enquiry: Enquiry, actor_id: uuid.UUID) -> None:
+    """Sending a quotation moves an earlier-stage enquiry to quotation_sent.
+    Later stages (negotiation, lost, converted) are left alone."""
+    current = EnquiryStatus(enquiry.status)
+    if current in (S.NEW, S.UNDER_REVIEW, S.SUPPLIER_SOURCING):
+        enquiry.status = S.QUOTATION_SENT
+        record(
+            db,
+            "enquiry.status_changed",
+            actor_id=actor_id,
+            entity_type=ENTITY,
+            entity_id=enquiry.id,
+            details={"from": current.value, "to": S.QUOTATION_SENT.value, "by": "quotation"},
+        )
+
+
+def mark_converted(db: Session, enquiry: Enquiry, actor_id: uuid.UUID) -> None:
+    """The only way an enquiry becomes converted: a sales order was created from
+    one of its quotations."""
+    current = EnquiryStatus(enquiry.status)
+    if current == S.CONVERTED:
+        return
+    enquiry.status = S.CONVERTED
+    enquiry.lost_reason = None
+    record(
+        db,
+        "enquiry.status_changed",
+        actor_id=actor_id,
+        entity_type=ENTITY,
+        entity_id=enquiry.id,
+        details={"from": current.value, "to": S.CONVERTED.value, "by": "sales_order"},
+    )

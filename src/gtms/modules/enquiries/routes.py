@@ -31,6 +31,9 @@ from gtms.modules.enquiries.schemas import (
     FollowUpForm,
     StatusChangeForm,
 )
+from gtms.modules.quotations.models import Quotation
+from gtms.modules.quotations.service import display_status
+from gtms.modules.quotations.service import label as quotation_label
 from gtms.modules.suppliers.service import offers_for_enquiry, supplier_choices
 from gtms.web.forms import FormError, errors_from, form_values, parse_form, rows, validate
 from gtms.web.pages import flash, paginate, redirect, render
@@ -200,6 +203,13 @@ def detail_page(request, user, db, enquiry, *, errors=None, item_values=None, st
         errors=errors or {},
         item_values=item_values or {},
         today=date.today(),
+        quotations=db.scalars(
+            select(Quotation)
+            .where(Quotation.enquiry_id == enquiry.id, Quotation.archived_at.is_(None))
+            .order_by(Quotation.quote_number, Quotation.revision.desc())
+        ).all(),
+        quote_label=quotation_label,
+        quote_status=display_status,
     )
 
 

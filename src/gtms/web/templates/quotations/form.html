@@ -1,0 +1,52 @@
+{% extends "admin/layout.html" %}
+{% import "components/ui.html" as ui with context %}
+{% block heading %}{% if quotation %}Edit {{ label(quotation) }}{% else %}New quotation{% endif %}{% endblock %}
+{% block subtitle %}<p class="mt-1 text-sm text-slate">{% if buyer %}For {{ buyer.company_name }}{% endif %}{% if enquiry %} · from {{ enquiry.enquiry_number }}{% endif %}</p>{% endblock %}
+{% block breadcrumb %}<p class="mb-2 text-sm"><a class="link" href="{{ '/admin/quotations/' ~ quotation.id if quotation else '/admin/quotations' }}">{{ label(quotation) if quotation else "Quotations" }}</a></p>{% endblock %}
+{% block content %}
+<form method="post" action="{{ '/admin/quotations/' ~ quotation.id if quotation else '/admin/quotations' }}" class="mt-6 space-y-6" novalidate>
+  {{ ui.csrf() }}
+  {% if enquiry %}<input type="hidden" name="enquiry_id" value="{{ enquiry.id }}">{% endif %}
+  {% if buyer and not quotation %}<input type="hidden" name="buyer_id" value="{{ buyer.id }}">{% endif %}
+  {{ ui.form_errors(errors) }}
+
+  {% if buyer_options %}
+  <section class="card p-6">{{ ui.select("buyer_id", "Buyer", buyer_options, values, errors, required=True) }}</section>
+  {% endif %}
+
+  <section class="card space-y-4 p-6">
+    <h2 class="text-lg font-semibold">Terms</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {{ ui.input("currency", "Quote currency", values, errors, required=True, attrs='maxlength="3"') }}
+      {{ ui.input("fx_rate", "INR per 1 unit", values, errors, hint="Required unless quoting in INR.", attrs='inputmode="decimal"') }}
+      {{ ui.input("fx_rate_date", "Rate date", values, errors, type="date") }}
+      {{ ui.input("valid_until", "Valid until", values, errors, type="date", hint="Needed before sending.") }}
+      {{ ui.select("incoterm", "Incoterm", incoterm_options, values, errors, blank="None (domestic delivery)") }}
+      {{ ui.input("named_place", "Named place", values, errors, hint="e.g. Nhava Sheva. Required with an Incoterm.") }}
+      {{ ui.input("payment_terms", "Payment terms", values, errors) }}
+      {{ ui.input("lead_time", "Lead time", values, errors, hint="e.g. 3 weeks from advance") }}
+      {{ ui.input("charges", "Charges", values, errors, hint="Passed on at cost, in quote currency.", attrs='inputmode="decimal"') }}
+      {{ ui.input("discount", "Discount", values, errors, hint="In quote currency.", attrs='inputmode="decimal"') }}
+    </div>
+    {{ ui.textarea("terms", "Other terms shown to the buyer", values, errors) }}
+  </section>
+
+  <section class="card p-6">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="text-lg font-semibold">Lines</h2>
+      <p class="text-sm text-slate">Costs in the shaded boxes are internal and never appear on the buyer's PDF.</p>
+    </div>
+    <div id="line-rows" class="mt-4 space-y-4">
+      {% for line in lines %}{% set i = loop.index0 %}{% include "quotations/_line.html" %}{% endfor %}
+    </div>
+    <template id="line-template">{% with line = {}, i = none %}{% include "quotations/_line.html" %}{% endwith %}</template>
+    <button type="button" class="btn-secondary mt-4" data-add-row="line-template" data-target="#line-rows">Add line</button>
+  </section>
+
+  <div class="flex flex-wrap gap-2">
+    <button class="btn-primary" type="submit">Save draft and calculate</button>
+    <a class="btn-secondary" href="{{ '/admin/quotations/' ~ quotation.id if quotation else ('/admin/enquiries/' ~ enquiry.id if enquiry else '/admin/quotations') }}">Cancel</a>
+  </div>
+  <p class="text-sm text-slate">Prices, totals and margins are calculated on the server when you save, so the numbers you see afterwards are the ones stored.</p>
+</form>
+{% endblock %}

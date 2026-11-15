@@ -12,6 +12,10 @@ from gtms.modules.buyers import service
 from gtms.modules.buyers.models import Buyer, BuyerContact, BuyerStatus, BuyerType
 from gtms.modules.buyers.schemas import BuyerForm, ContactForm
 from gtms.modules.enquiries.models import Enquiry
+from gtms.modules.orders.models import SalesOrder
+from gtms.modules.quotations.models import Quotation
+from gtms.modules.quotations.service import display_status
+from gtms.modules.quotations.service import label as quotation_label
 from gtms.web.forms import FormError, parse_form
 from gtms.web.pages import flash, paginate, redirect, render
 
@@ -120,6 +124,18 @@ def detail_page(request, user, db, buyer, contact_values=None, contact_errors=No
         buyer=buyer,
         contacts=service.contacts(db, buyer.id),
         enquiries=enquiries,
+        quotations=db.scalars(
+            select(Quotation)
+            .where(Quotation.buyer_id == buyer.id, Quotation.archived_at.is_(None))
+            .order_by(Quotation.created_at.desc())
+        ).all(),
+        orders=db.scalars(
+            select(SalesOrder)
+            .where(SalesOrder.buyer_id == buyer.id, SalesOrder.archived_at.is_(None))
+            .order_by(SalesOrder.order_date.desc())
+        ).all(),
+        quote_label=quotation_label,
+        quote_status=display_status,
         contact_values=contact_values or {},
         contact_errors=contact_errors or {},
     )

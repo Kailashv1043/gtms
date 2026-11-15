@@ -1,0 +1,73 @@
+{# One costing-sheet line. `line` holds values; `i` is the row index (or none for the template). #}
+<div class="rounded-lg border border-line p-4" data-row>
+  <input type="hidden" name="line_enquiry_item_id" value="{{ line.enquiry_item_id or '' }}">
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+    <div class="sm:col-span-2 lg:col-span-3">
+      <label class="field-label">Description on the quotation</label>
+      <input class="field-input" name="line_description" value="{{ line.description or '' }}" required>
+    </div>
+    <div class="lg:col-span-1">
+      <label class="field-label">Quantity</label>
+      <input class="field-input" name="line_quantity" inputmode="decimal" value="{{ line.quantity if line.quantity is not none else '' }}" required>
+    </div>
+    <div class="lg:col-span-1">
+      <label class="field-label">Unit</label>
+      <input class="field-input" name="line_unit" value="{{ line.unit or 'kg' }}" required>
+    </div>
+    <div class="lg:col-span-1">
+      <label class="field-label">Product</label>
+      <select class="field-input" name="line_product_id">
+        <option value="">None</option>
+        {% for value, text in product_options %}<option value="{{ value }}" {% if line.product_id and line.product_id|string == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <fieldset class="mt-4 rounded-md bg-paper p-3">
+    <legend class="px-1 text-xs font-semibold text-slate">Cost per unit (internal)</legend>
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="sm:col-span-2">
+        <label class="field-label">Supplier offer</label>
+        <select class="field-input" name="line_source_offer_item_id">
+          <option value="">None / enter a price</option>
+          {% for value, text in offer_options %}<option value="{{ value }}" {% if line.source_offer_item_id and line.source_offer_item_id|string == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Purchase price</label>
+        <input class="field-input" name="line_purchase_price" inputmode="decimal" value="{{ line.purchase_price if line.purchase_price is not none else '' }}" placeholder="From the offer">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="field-label">Currency</label>
+          <input class="field-input" name="line_purchase_currency" maxlength="3" value="{{ line.purchase_currency or 'INR' }}">
+        </div>
+        <div>
+          <label class="field-label">INR rate</label>
+          <input class="field-input" name="line_purchase_fx_rate" inputmode="decimal" value="{{ line.purchase_fx_rate or '' }}" placeholder="If not INR">
+        </div>
+      </div>
+      {% for key, text in components %}
+      <div>
+        <label class="field-label">{{ text }} (INR)</label>
+        <input class="field-input" name="line_comp_{{ key }}" inputmode="decimal" value="{{ line['comp_' ~ key] if line['comp_' ~ key] is not none else '' }}">
+      </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <label class="field-label">Target margin %</label>
+      <input class="field-input" name="line_target_margin" inputmode="decimal" value="{{ line.target_margin if line.target_margin is not none else '' }}" placeholder="e.g. 18">
+      <p class="mt-1 text-xs text-slate">Margin on the selling price. Used when the price is blank.</p>
+    </div>
+    <div>
+      <label class="field-label">Selling price per unit ({{ values.get('currency') or 'quote currency' }})</label>
+      <input class="field-input" name="line_unit_price" inputmode="decimal" value="{{ line.unit_price if line.unit_price is not none else '' }}" placeholder="Calculated from margin">
+      <p class="mt-1 text-xs text-slate">Fill in to set the price yourself.</p>
+    </div>
+  </div>
+  {% if i is not none and errors.get('line' ~ i) %}<p class="mt-2 text-sm text-danger">{{ errors['line' ~ i] }}</p>{% endif %}
+  <button type="button" class="btn-secondary mt-4" data-remove-row>Remove line</button>
+</div>
