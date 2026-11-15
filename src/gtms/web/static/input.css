@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@source "../templates";
+
+@font-face {
+  font-family: "Public Sans";
+  src: url("fonts/public-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Laxman & Co palette (website spec §8). Indigo on gold and on paper; never
+   gold text on paper. Seed green is for status text and icons only. */
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1e2a4a;
+  --color-ink-soft: #2b3a63;
+  --color-turmeric: #e3a008;
+  --color-paper: #f5f6f2;
+  --color-kraft: #cdb68a;
+  --color-seed: #55713a;
+  --color-slate: #5a6275;
+  --color-line: #dfe1d9;
+  --color-danger: #a12a1f;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-turmeric);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn-primary,
+  .btn-quiet {
+    @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition-colors;
+  }
+  .btn-primary {
+    @apply bg-turmeric text-ink hover:bg-[#c98d06];
+  }
+  .btn-quiet {
+    @apply text-white/85 hover:bg-white/10 hover:text-white;
+  }
+  .field-label {
+    @apply mb-1 block text-sm font-medium;
+  }
+  .field-input {
+    @apply block w-full rounded-md border border-line bg-white px-3 py-2 text-base text-ink focus:border-ink focus:outline-none;
+  }
+  .card {
+    @apply rounded-lg border border-line bg-white;
+  }
+}

@@ -1,0 +1,8 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<div class="card mt-6 max-w-prose p-6">
+  <p class="text-sm font-semibold text-slate">Planned for roadmap week {{ section.week }}</p>
+  <p class="mt-2">{{ section.summary }}</p>
+  <p class="mt-4 text-sm text-slate">The database tables for this module exist already. The screens come in week {{ section.week }}.</p>
+</div>
+{% endblock %}

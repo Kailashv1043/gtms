@@ -1,0 +1,45 @@
+# CLAUDE.md: GTMS (Laxman & Co back office)
+
+GTMS is the owner-only back office for Laxman & Co. Read `docs/blueprint.md` for
+scope and `README.md` for commands. The public website is a separate project at
+`D:\Laxman\laxman-and-co`; don't add public pages here.
+
+## Business facts and honesty
+
+- Display name: Laxman & Co. Intended legal entity: Laxman & Co LLP, a name MCA
+  hasn't confirmed yet. Today the business sells domestically to Indian merchant
+  exporters (indirect export) and may sell directly to overseas importers later.
+  The data model supports both.
+- Never invent facts: no registration numbers (GSTIN, IEC, AD code, FSSAI),
+  addresses, prices, clients or certifications. Leave unknown fields NULL and
+  show `[TBC]` in the UI. Seed data is reference data only (Incoterms, expense
+  categories), never sample business records.
+- Anything involving GST, export compliance, contracts or privacy wording needs a
+  CA or lawyer review. Say so when a task touches it.
+
+## Architecture
+
+- Modular monolith. Each business module lives in `src/gtms/modules/<name>/`,
+  with `models.py` plus `service.py` (business rules), `routes.py` and `schemas.py`
+  when its roadmap week arrives. Routes call services; calculations (cost, FX,
+  margin, allocation) live in services, never in templates.
+- Every `/admin` route depends on `require_owner`. Every POST/PUT/PATCH/DELETE
+  route depends on `verify_csrf`, and a test enforces it.
+- Internal fields (supplier costs, `internal_*`, `unit_cost_base`,
+  `cost_breakdown`, `storage_key`) must never appear in anything buyer-facing.
+
+## Data rules (blueprint §5)
+
+- Money is `MONEY` (Numeric 18,4), never float. Every money table has a
+  `currency()` column (CHAR(3), checked) or is a line item of one that does.
+  Converted amounts carry `fx_rate` + `fx_rate_date`.
+- UUID primary keys. Use `fk()`, which requires an explicit delete rule:
+  RESTRICT for business records, CASCADE only for owned children.
+- Statuses use `enum_column(StrEnum)`; validate transitions in the service.
+- Archive with `archived_at`; don't hard-delete business records.
+- Quotations and orders snapshot descriptions, prices and costs. A new quotation
+  revision is a new row.
+- Reference numbers come from `numbering.next_reference()`.
+- Write audit entries with `audit.models.record()` in the same transaction.
+- Schema changes go through an Alembic migration; `uv run alembic check` must
+  pass, and so must `uv run pytest`.

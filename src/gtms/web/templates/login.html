@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<main class="flex min-h-screen items-center justify-center px-4 py-12">
+  <div class="w-full max-w-sm">
+    <p class="text-sm font-semibold text-slate">Laxman &amp; Co</p>
+    <h1 class="mt-1 text-2xl font-semibold">Sign in to GTMS</h1>
+    <p class="mt-2 text-sm text-slate">Owner access only.</p>
+
+    {% if error %}
+    <div role="alert" class="mt-6 rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/login" class="mt-6 space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <input type="hidden" name="next" value="{{ next }}">
+      <div>
+        <label class="field-label" for="email">Email</label>
+        <input class="field-input" id="email" name="email" type="email" autocomplete="username" required autofocus value="{{ email or '' }}">
+      </div>
+      <div>
+        <label class="field-label" for="password">Password</label>
+        <input class="field-input" id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-primary w-full">Sign in</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

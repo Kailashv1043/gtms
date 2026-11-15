@@ -1,0 +1,26 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p class="mt-2 max-w-prose text-slate">The action queue, deadlines and risk flags appear here once enquiries, orders and payments are being recorded (roadmap week 7). Nothing is shown until there is real data behind it.</p>
+
+<section class="card mt-8 p-6" aria-labelledby="next-steps">
+  <h2 id="next-steps" class="text-lg font-semibold">Build progress</h2>
+  <ol class="mt-4 space-y-3 text-sm">
+    <li class="flex gap-3"><span class="font-semibold text-seed">Done</span><span>Week 1: sign-in, database schema for every module, this admin shell.</span></li>
+    <li class="flex gap-3"><span class="font-semibold text-slate">Next</span><span>Week 3: buyers, enquiries (including requests from the public site), suppliers and products.</span></li>
+  </ol>
+</section>
+
+<section class="mt-8" aria-labelledby="modules">
+  <h2 id="modules" class="text-lg font-semibold">Modules</h2>
+  <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {% for s in sections if s.slug != 'dashboard' %}
+    <li>
+      <a href="{{ s.path }}" class="card block h-full p-4 hover:border-ink">
+        <span class="font-semibold">{{ s.label }}</span>
+        <span class="mt-1 block text-sm text-slate">{{ s.summary }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

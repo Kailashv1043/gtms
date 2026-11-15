@@ -1,0 +1,54 @@
+[project]
+name = "gtms"
+version = "0.1.0"
+description = "Laxman & Co back office: buyers, sourcing, quotations, orders, procurement, shipments and finance."
+readme = "README.md"
+authors = [
+    { name = "Kailashv1043", email = "kailashv1043@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.163.0",
+    "itsdangerous>=2.2.0",
+    "jinja2>=3.1.6",
+    "psycopg[binary]>=3.3.9",
+    "pwdlib[argon2]>=0.4.0",
+    "pydantic-settings>=2.16.3",
+    "pydantic[email]>=2.14.3",
+    "python-multipart>=0.0.33",
+    "sqlalchemy>=2.1.8",
+    "typer>=0.29.1",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+gtms = "gtms.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+# B008 flags `Depends(...)` as a default argument; that's FastAPI's documented
+# dependency-injection pattern, so it's excluded here.
+select = ["E", "F", "I", "B"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/versions/*.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytailwindcss>=0.4.2",
+    "pytest>=9.2.0",
+    "ruff>=0.17.5",
+]

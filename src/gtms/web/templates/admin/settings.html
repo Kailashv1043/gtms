@@ -1,0 +1,55 @@
+{% extends "admin/layout.html" %}
+{% macro row(label, value) %}
+<div class="grid grid-cols-1 gap-1 border-t border-line py-3 sm:grid-cols-3">
+  <dt class="text-sm text-slate">{{ label }}</dt>
+  <dd class="text-sm sm:col-span-2">{% if value %}{{ value }}{% else %}<span class="text-slate">[TBC]</span>{% endif %}</dd>
+</div>
+{% endmacro %}
+{% block content %}
+<p class="mt-2 max-w-prose text-slate">Read-only for now; editing arrives with the next modules. <span class="whitespace-nowrap">[TBC]</span> marks a fact the owners have not supplied or verified yet. Leave compliance numbers blank until the registration is actually held.</p>
+
+{% if company %}
+<section class="card mt-6 p-6" aria-labelledby="company">
+  <h2 id="company" class="text-lg font-semibold">Company</h2>
+  <dl class="mt-3">
+    {{ row("Display name", company.display_name) }}
+    {{ row("Registered legal name", company.legal_name) }}
+    {{ row("Constitution", company.constitution) }}
+    {{ row("Address", [company.address_line1, company.address_line2, company.city, company.state, company.postal_code, company.country] | select | join(", ")) }}
+    {{ row("Phone", company.phone) }}
+    {{ row("Email", company.email) }}
+    {{ row("Website", company.website) }}
+    {{ row("Base currency", company.base_currency) }}
+    {{ row("Time zone", company.timezone) }}
+  </dl>
+</section>
+
+<section class="card mt-6 p-6" aria-labelledby="registrations">
+  <h2 id="registrations" class="text-lg font-semibold">Registrations</h2>
+  <p class="mt-1 text-sm text-slate">Which of these apply depends on how the business operates. Confirm with a CA before relying on any of them.</p>
+  <dl class="mt-3">
+    {{ row("GSTIN", company.gstin) }}
+    {{ row("IEC", company.iec) }}
+    {{ row("AD code", company.ad_code) }}
+    {{ row("Udyam number", company.udyam_number) }}
+    {{ row("FSSAI licence", company.fssai_licence) }}
+  </dl>
+</section>
+{% else %}
+<div class="card mt-6 p-6">
+  <p>No company profile yet. Run <code class="rounded bg-paper px-1">uv run gtms seed</code> to create it.</p>
+</div>
+{% endif %}
+
+<section class="card mt-6 p-6" aria-labelledby="incoterms">
+  <h2 id="incoterms" class="text-lg font-semibold">Incoterms</h2>
+  <p class="mt-1 text-sm text-slate">Used only on deals that need one; domestic sales are quoted without an Incoterm.</p>
+  {% if incoterms %}
+  <ul class="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+    {% for t in incoterms %}<li><span class="font-semibold">{{ t.code }}</span> {{ t.name }} <span class="text-slate">({{ t.edition }})</span></li>{% endfor %}
+  </ul>
+  {% else %}
+  <p class="mt-3 text-sm text-slate">None loaded. Run <code class="rounded bg-paper px-1">uv run gtms seed</code>.</p>
+  {% endif %}
+</section>
+{% endblock %}

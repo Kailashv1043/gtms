@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ section.label }}{% endblock %}
+{% macro nav_links() %}
+  {% for s in sections %}
+  <a href="{{ s.path }}"
+     class="block rounded-md px-3 py-2 text-sm {% if s.slug == section.slug %}bg-white/10 font-semibold text-white{% else %}text-white/75 hover:bg-white/5 hover:text-white{% endif %}"
+     {% if s.slug == section.slug %}aria-current="page"{% endif %}>{{ s.label }}</a>
+  {% endfor %}
+{% endmacro %}
+{% block body %}
+<div class="lg:flex">
+  {# Desktop sidebar #}
+  <aside class="hidden bg-ink lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col">
+    <div class="px-5 pt-6 pb-4">
+      <p class="text-base font-semibold text-white">Laxman &amp; Co</p>
+      <p class="text-xs text-white/60">Back office</p>
+    </div>
+    <nav class="flex-1 space-y-0.5 overflow-y-auto px-3" aria-label="Main">{{ nav_links() }}</nav>
+    <div class="border-t border-white/10 px-5 py-4">
+      <p class="truncate text-sm text-white">{{ user.name }}</p>
+      <p class="truncate text-xs text-white/60">{{ user.email }}</p>
+      <form method="post" action="/logout" class="mt-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        <button type="submit" class="btn-quiet -ml-4">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  {# Mobile top bar #}
+  <header class="bg-ink lg:hidden">
+    <details class="group">
+      <summary class="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-white">
+        <span class="font-semibold">Laxman &amp; Co</span>
+        <span class="text-sm text-white/75">Menu</span>
+      </summary>
+      <nav class="space-y-0.5 px-2 pb-3" aria-label="Main">{{ nav_links() }}
+        <form method="post" action="/logout" class="px-1 pt-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+          <button type="submit" class="btn-quiet">Sign out</button>
+        </form>
+      </nav>
+    </details>
+  </header>
+
+  <main class="min-w-0 flex-1 lg:pl-60">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-8">
+      <h1 class="text-2xl font-semibold">{{ section.label }}</h1>
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}
