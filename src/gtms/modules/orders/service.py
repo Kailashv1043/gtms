@@ -1,7 +1,7 @@
 import uuid
 from datetime import UTC, date, datetime
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -9,7 +9,12 @@ from gtms.audit.models import record
 from gtms.modules.buyers.models import Buyer
 from gtms.modules.enquiries.models import Enquiry
 from gtms.modules.enquiries.service import mark_converted
-from gtms.modules.orders.models import FulfillmentStatus, SalesOrder, SalesOrderItem
+from gtms.modules.orders.models import (
+    FulfillmentStatus,
+    PaymentStatus,
+    SalesOrder,
+    SalesOrderItem,
+)
 from gtms.modules.orders.schemas import AcceptForm, CancelForm, OrderUpdateForm
 from gtms.modules.quotations import service as quotations
 from gtms.modules.quotations.models import Quotation, QuotationStatus
@@ -19,6 +24,27 @@ from gtms.web.forms import FormError
 ENTITY = "sales_order"
 F = FulfillmentStatus
 CANCELLABLE = (F.OPEN, F.IN_PROCUREMENT)
+# Orders still in progress: everything except delivered and cancelled.
+CLOSED_FULFILLMENT = (F.DELIVERED, F.CANCELLED)
+ACTIVE = "active"  # pseudo fulfillment filter: not delivered or cancelled
+
+
+def balance_counts(db: Session) -> dict[str, int]:
+    """The order list's balance figures in one query. A cancelled order owes
+    nothing, so it never counts as unpaid."""
+    row = db.execute(
+        select(
+            func.count().filter(SalesOrder.fulfillment_status == F.OPEN),
+            func.count().filter(SalesOrder.fulfillment_status == F.IN_PROCUREMENT),
+            func.count().filter(
+                SalesOrder.payment_status == PaymentStatus.UNPAID,
+                SalesOrder.fulfillment_status != F.CANCELLED,
+            ),
+            func.count().filter(SalesOrder.fulfillment_status == F.DELIVERED),
+            func.count().filter(SalesOrder.fulfillment_status.not_in(CLOSED_FULFILLMENT)),
+        ).where(SalesOrder.archived_at.is_(None))
+    ).one()
+    return dict(zip(("open", "in_procurement", "unpaid", "delivered", "active"), row, strict=True))
 
 
 def search_orders(q: str | None, fulfillment: str | None, payment: str | None, archived: bool):
@@ -39,10 +65,15 @@ def search_orders(q: str | None, fulfillment: str | None, payment: str | None, a
                 Buyer.company_name.ilike(like),
             )
         )
-    if fulfillment:
+    if fulfillment == ACTIVE:
+        stmt = stmt.where(SalesOrder.fulfillment_status.not_in(CLOSED_FULFILLMENT))
+    elif fulfillment:
         stmt = stmt.where(SalesOrder.fulfillment_status == fulfillment)
     if payment:
-        stmt = stmt.where(SalesOrder.payment_status == payment)
+        # Payment filters are about money owed; cancelled orders owe nothing.
+        stmt = stmt.where(
+            SalesOrder.payment_status == payment, SalesOrder.fulfillment_status != F.CANCELLED
+        )
     return stmt
 
 

@@ -10,7 +10,8 @@ from gtms.modules.buyers.models import Buyer
 from gtms.modules.enquiries.models import Enquiry, FollowUp, FollowUpStatus
 from gtms.modules.enquiries.service import OPEN_STATUSES
 from gtms.modules.orders.models import FulfillmentStatus, SalesOrder
-from gtms.modules.quotations.models import Quotation, QuotationStatus
+from gtms.modules.quotations.models import Quotation
+from gtms.modules.quotations.service import awaiting_answer
 
 QUEUE_DAYS = 7
 QUEUE_LIMIT = 8
@@ -42,11 +43,7 @@ def counts(db: Session, today: date) -> dict[str, int]:
     awaiting = db.scalar(
         select(func.count())
         .select_from(Quotation)
-        .where(
-            Quotation.archived_at.is_(None),
-            Quotation.status == QuotationStatus.SENT,
-            Quotation.valid_until >= today,
-        )
+        .where(Quotation.archived_at.is_(None), awaiting_answer(today))
     )
     open_orders = db.scalar(
         select(func.count())
@@ -76,6 +73,7 @@ def follow_ups_due(db: Session, today: date) -> list[FollowUpRow]:
             FollowUp.status == FollowUpStatus.OPEN,
             FollowUp.due_on <= today + timedelta(days=QUEUE_DAYS),
             Enquiry.archived_at.is_(None),
+            Enquiry.status.in_(OPEN_STATUSES),  # lost/converted enquiries need no chasing
         )
         .order_by(FollowUp.due_on, Enquiry.enquiry_number)
         .limit(QUEUE_LIMIT)
@@ -97,12 +95,8 @@ def quotations_awaiting(db: Session, today: date) -> list[tuple[Quotation, Buyer
         db.execute(
             select(Quotation, Buyer)
             .join(Buyer, Buyer.id == Quotation.buyer_id)
-            .where(
-                Quotation.archived_at.is_(None),
-                Quotation.status == QuotationStatus.SENT,
-                Quotation.valid_until >= today,
-            )
-            .order_by(Quotation.valid_until, Quotation.quote_number)
+            .where(Quotation.archived_at.is_(None), awaiting_answer(today))
+            .order_by(Quotation.valid_until.nulls_last(), Quotation.quote_number)
             .limit(QUEUE_LIMIT)
         ).all()
     )

@@ -2,7 +2,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from gtms.auth.deps import require_owner, verify_csrf
@@ -40,23 +40,13 @@ def order_list(
     user: User = Depends(require_owner),
     db: Session = Depends(get_db),
 ):
-    if fulfillment not in {s.value for s in FulfillmentStatus}:
+    if fulfillment not in {s.value for s in FulfillmentStatus} | {service.ACTIVE}:
         fulfillment = None
     if payment not in {s.value for s in PaymentStatus}:
         payment = None
     result = paginate(db, service.search_orders(q, fulfillment, payment, archived), page)
     buyer_ids = [o.buyer_id for o in result.items]
-
-    def count(fulfillment_status=None, payment_status=None):
-        stmt = service.search_orders(None, fulfillment_status, payment_status, False)
-        return db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-
-    balance = {
-        "open": count("open"),
-        "in_procurement": count("in_procurement"),
-        "unpaid": count(payment_status="unpaid"),
-        "delivered": count("delivered"),
-    }
+    balance = service.balance_counts(db)
     return render(
         request,
         "orders/list.html",

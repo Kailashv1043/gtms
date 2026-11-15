@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from sqlalchemy import or_, select, update
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from gtms.audit.models import record
@@ -41,6 +41,41 @@ def display_status(q: Quotation, today: date | None = None) -> str:
     return "expired" if is_expired(q, today) else str(q.status)
 
 
+def awaiting_answer(today: date):
+    """SQL condition for 'sent and still open to acceptance'. A quote with no
+    validity date never expires, so it is awaiting too. Mirrors is_expired."""
+    return and_(
+        Quotation.status == Q.SENT,
+        or_(Quotation.valid_until.is_(None), Quotation.valid_until >= today),
+    )
+
+
+def expired_unanswered(today: date):
+    return and_(Quotation.status == Q.SENT, Quotation.valid_until < today)
+
+
+def margin_percent(q: Quotation):
+    """Quoted margin as % of revenue in base currency, or None when unknown."""
+    if q.internal_cost_base is None or q.internal_margin_base is None:
+        return None
+    revenue = q.internal_cost_base + q.internal_margin_base
+    return q.internal_margin_base / revenue * 100 if revenue else None
+
+
+def balance_counts(db: Session, today: date) -> dict[str, int]:
+    """The quotation list's balance figures in one query."""
+    live = Quotation.archived_at.is_(None)
+    row = db.execute(
+        select(
+            func.count().filter(Quotation.status == Q.DRAFT),
+            func.count().filter(awaiting_answer(today)),
+            func.count().filter(expired_unanswered(today)),
+            func.count().filter(Quotation.status == Q.ACCEPTED),
+        ).where(live)
+    ).one()
+    return dict(zip(("draft", "sent", "expired", "accepted"), row, strict=True))
+
+
 def search_quotations(q: str | None, status: str | None, archived: bool):
     stmt = (
         select(Quotation)
@@ -54,7 +89,10 @@ def search_quotations(q: str | None, status: str | None, archived: bool):
         like = f"%{q}%"
         stmt = stmt.where(or_(Quotation.quote_number.ilike(like), Buyer.company_name.ilike(like)))
     if status == "expired":
-        stmt = stmt.where(Quotation.status == Q.SENT, Quotation.valid_until < date.today())
+        stmt = stmt.where(expired_unanswered(date.today()))
+    elif status == "sent":
+        # "Sent" means still awaiting an answer; past-validity quotes show under "expired".
+        stmt = stmt.where(awaiting_answer(date.today()))
     elif status:
         stmt = stmt.where(Quotation.status == status)
     return stmt
