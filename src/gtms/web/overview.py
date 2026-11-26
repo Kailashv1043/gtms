@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 from gtms.modules.buyers.models import Buyer
 from gtms.modules.enquiries.models import Enquiry, FollowUp, FollowUpStatus
 from gtms.modules.enquiries.service import OPEN_STATUSES
-from gtms.modules.orders.models import FulfillmentStatus, SalesOrder
+from gtms.modules.orders.models import SalesOrder
+from gtms.modules.orders.service import CLOSED_FULFILLMENT
 from gtms.modules.quotations.models import Quotation
 from gtms.modules.quotations.service import awaiting_answer
 
@@ -50,9 +51,7 @@ def counts(db: Session, today: date) -> dict[str, int]:
         .select_from(SalesOrder)
         .where(
             SalesOrder.archived_at.is_(None),
-            SalesOrder.fulfillment_status.not_in(
-                [FulfillmentStatus.DELIVERED, FulfillmentStatus.CANCELLED]
-            ),
+            SalesOrder.fulfillment_status.not_in(CLOSED_FULFILLMENT),
         )
     )
     return {

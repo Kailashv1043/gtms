@@ -36,7 +36,7 @@
     <thead><tr><th>Number</th><th>Buyer</th><th class="hidden md:table-cell">Received</th><th class="hidden md:table-cell">Source</th><th class="hidden sm:table-cell">Next follow-up</th><th class="hidden sm:table-cell">Stage</th></tr></thead>
     <tbody>
     {% for e in page.items %}{% set b = buyers.get(e.buyer_id) %}
-      {% set late = e.follow_up_on and e.follow_up_on < today and e.status not in ("converted", "lost") %}
+      {% set late = e.follow_up_on and e.follow_up_on < today and e.status in open_enquiry_statuses %}
       {% set due_class = "font-bold text-red-ink" if late else ("font-semibold text-due" if e.follow_up_on == today else "text-ink-2") %}
       <tr>
         <td class="whitespace-nowrap">

@@ -10,9 +10,9 @@
 {% endif %}
 {% endblock %}
 {% block content %}
-{% set open_enquiries = enquiries | selectattr("status", "in", ["new", "under_review", "supplier_sourcing", "quotation_sent", "negotiation"]) | list %}
+{% set open_enquiries = enquiries | selectattr("status", "in", open_enquiry_statuses) | list %}
 {% set awaiting = [] %}{% for q in quotations if quote_status(q) == "sent" %}{% set _ = awaiting.append(q) %}{% endfor %}
-{% set open_orders = orders | rejectattr("fulfillment_status", "in", ["delivered", "cancelled"]) | list %}
+{% set open_orders = orders | rejectattr("fulfillment_status", "in", closed_fulfillment) | list %}
 {{ ui.balance([
   {"label": "Open enquiries", "figure": open_enquiries|length, "ink": "black", "href": "#enquiries"},
   {"label": "Quotes awaiting answer", "figure": awaiting|length, "ink": "red" if awaiting else "black", "href": "#quotations"},

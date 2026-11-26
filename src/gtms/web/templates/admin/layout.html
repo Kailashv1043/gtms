@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "components/ui.html" import nav_groups %}
+{% from "components/ui.html" import nav_groups with context %}
 {% block title %}{{ section.label }}{% endblock %}
 {% block body %}
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[var(--radius-control)] focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold">Skip to content</a>

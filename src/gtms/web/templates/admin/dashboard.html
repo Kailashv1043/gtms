@@ -10,7 +10,7 @@
   {"label": "Open enquiries", "figure": counts.open_enquiries, "ink": "black", "href": "/admin/enquiries?status=open"},
   {"label": "Follow-ups overdue", "figure": counts.overdue_follow_ups, "ink": "red" if counts.overdue_follow_ups else "black", "href": "/admin/enquiries?followup=overdue"},
   {"label": "Quotes awaiting answer", "figure": counts.awaiting_answer, "ink": "red" if counts.awaiting_answer else "black", "href": "/admin/quotations?status=sent"},
-  {"label": "Open sales orders", "figure": counts.open_orders, "ink": "black", "href": "/admin/sales-orders"},
+  {"label": "Open sales orders", "figure": counts.open_orders, "ink": "black", "href": "/admin/sales-orders?fulfillment=active"},
 ]) }}
 
 <div class="grid gap-6 lg:grid-cols-2">

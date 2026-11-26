@@ -7,6 +7,9 @@ from fastapi.templating import Jinja2Templates
 
 from gtms.auth.deps import csrf_token
 from gtms.config import settings
+from gtms.modules.enquiries.service import OPEN_STATUSES
+from gtms.modules.orders.service import CLOSED_FULFILLMENT
+from gtms.modules.quotations.service import margin_percent
 
 WEB_DIR = Path(__file__).parent
 FLASH_KEY = "flash"
@@ -50,5 +53,13 @@ def label(value: str | None) -> str:
     return (value or "").replace("_", " ").capitalize()
 
 
-templates.env.globals.update(csrf_token=csrf_token, pop_flashes=pop_flashes, today=date.today)
+templates.env.globals.update(
+    csrf_token=csrf_token,
+    pop_flashes=pop_flashes,
+    today=date.today,
+    # Shared status sets, so templates never hardcode their own copies.
+    open_enquiry_statuses=[s.value for s in OPEN_STATUSES],
+    closed_fulfillment=[s.value for s in CLOSED_FULFILLMENT],
+    quote_margin=margin_percent,
+)
 templates.env.filters.update(number=fmt_number, money=fmt_money, date=fmt_date, label=label)
